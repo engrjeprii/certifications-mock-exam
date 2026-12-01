@@ -1,0 +1,93 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { App } from '../App';
+
+describe('SAA-C03 Drill App integration', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('starts immediately with a verified question and no API key gate', () => {
+    render(<App />);
+    expect(screen.getByText('SAA-C03 Drill')).toBeInTheDocument();
+    expect(screen.getByText('Verified')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Check answer' })).toBeDisabled();
+  });
+
+  it('checks an answer, reveals the 4-part explanation, updates score, and advances to next question', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const choiceGroup = screen.getByRole('group', { name: 'Answer choices' });
+    const choiceButtons = within(choiceGroup).getAllByRole('button');
+    await user.click(choiceButtons[0]);
+
+    const checkBtn = screen.getByRole('button', { name: 'Check answer' });
+    if (checkBtn.hasAttribute('disabled')) {
+      // Handle Choose TWO scenario if selected randomly on startup
+      await user.click(choiceButtons[1]);
+    }
+
+    await user.click(screen.getByRole('button', { name: 'Check answer' }));
+
+    expect(screen.getByLabelText('Answer explanation')).toBeInTheDocument();
+    expect(screen.getByText('Option-by-option breakdown')).toBeInTheDocument();
+    expect(screen.getByText('Key exam clues')).toBeInTheDocument();
+    expect(screen.getByText('Service takeaway')).toBeInTheDocument();
+    expect(screen.getByLabelText('Overall accuracy')).toHaveTextContent('/1');
+
+    await user.click(screen.getByRole('button', { name: /Next question/i }));
+    expect(screen.queryByLabelText('Answer explanation')).not.toBeInTheDocument();
+  });
+
+  it('shows empty state for Missed pool and recovers via Show all questions', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /Missed/i }));
+    expect(screen.getByText('Nothing in this queue')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Show all questions' }));
+    expect(screen.getByLabelText('Practice question')).toBeInTheDocument();
+  });
+
+  it('defaults AI Settings to OpenAI, saves key, and keeps key when study progress resets', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /AI Settings/i }));
+    const providerSelect = screen.getByLabelText('Provider') as HTMLSelectElement;
+    expect(providerSelect.value).toBe('openai');
+
+    const keyInput = screen.getByLabelText('API key');
+    await user.type(keyInput, 'sk-demo-openai-key');
+    await user.click(screen.getByRole('button', { name: 'Save settings' }));
+    await user.click(screen.getByRole('button', { name: 'Close AI settings' }));
+
+    expect(screen.getByRole('button', { name: /OpenAI ready/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Progress' }));
+    await user.click(screen.getByRole('button', { name: 'Reset study progress' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm reset' }));
+    await user.click(screen.getByRole('button', { name: 'Close progress drawer' }));
+
+    expect(screen.getByRole('button', { name: /OpenAI ready/i })).toBeInTheDocument();
+  });
+
+  it('runs a 10-question timed set, grades submission, and displays summary and explanations', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /Timed set/i }));
+    expect(screen.getByLabelText('Timed set setup')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Start timed set/i }));
+    expect(screen.getByLabelText('Active timed set')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Submit set' }));
+    expect(screen.getByLabelText('Timed set results')).toBeInTheDocument();
+    expect(screen.getByText('Timed set summary')).toBeInTheDocument();
+    expect(screen.getAllByLabelText('Answer explanation')).toHaveLength(10);
+  });
+});

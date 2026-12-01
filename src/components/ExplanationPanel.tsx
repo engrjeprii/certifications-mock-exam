@@ -1,0 +1,107 @@
+import { CheckCircle2, XCircle } from 'lucide-react';
+import type { ShuffledQuestion } from '../types/question';
+
+interface ExplanationPanelProps {
+  shuffled: ShuffledQuestion;
+  selectedOptionIds: string[];
+  isCorrect: boolean;
+}
+
+export function ExplanationPanel({
+  shuffled,
+  selectedOptionIds,
+  isCorrect,
+}: ExplanationPanelProps) {
+  const { question, shuffledOptions } = shuffled;
+  const correctSet = new Set(question.correctOptionIds);
+  const selectedSet = new Set(selectedOptionIds);
+
+  const correctLetters = shuffledOptions
+    .filter((o) => correctSet.has(o.id))
+    .map((o) => o.label)
+    .join(', ');
+
+  const selectedLetters = shuffledOptions
+    .filter((o) => selectedSet.has(o.id))
+    .map((o) => o.label)
+    .join(', ');
+
+  return (
+    <section className="explanation-panel" aria-label="Answer explanation">
+      <div
+        className={`explanation-banner ${isCorrect ? 'is-correct' : 'is-incorrect'}`}
+      >
+        <div className="explanation-verdict">
+          {isCorrect ? (
+            <CheckCircle2 size={18} aria-hidden="true" />
+          ) : (
+            <XCircle size={18} aria-hidden="true" />
+          )}
+          <span>{isCorrect ? 'Correct answer' : 'Incorrect answer'}</span>
+        </div>
+        <div className="meta-chips">
+          <span className="chip">
+            Your choice:{' '}
+            <strong className="measured">{selectedLetters || 'None'}</strong>
+          </span>
+          <span className="chip chip--ok">
+            Correct: <strong className="measured">{correctLetters}</strong>
+          </span>
+        </div>
+      </div>
+
+      <div className="explanation-sections">
+        <div className="explanation-block">
+          <h3 className="section-heading">Why {correctLetters} wins</h3>
+          <p className="explanation-prose">{question.explanation.whyCorrect}</p>
+        </div>
+
+        <div className="explanation-block">
+          <h3 className="section-heading">Option-by-option breakdown</h3>
+          <div className="breakdown-list">
+            {shuffledOptions.map((opt) => {
+              const isRight = correctSet.has(opt.id);
+              const isPickedWrong = selectedSet.has(opt.id) && !isRight;
+              return (
+                <div
+                  key={opt.id}
+                  className={`breakdown-item ${
+                    isRight ? 'is-right' : isPickedWrong ? 'is-picked-wrong' : ''
+                  }`}
+                >
+                  <span className="option-key">{opt.label}</span>
+                  <p className="explanation-prose">
+                    {question.explanation.optionBreakdown[opt.id]}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="explanation-block">
+          <h3 className="section-heading">Key exam clues</h3>
+          <ul className="clues-list">
+            {question.explanation.examClues.map((clue, index) => (
+              <li key={index}>{clue}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="explanation-block">
+          <h3 className="section-heading">Service takeaway</h3>
+          <p className="explanation-prose">
+            {question.explanation.serviceTakeaway}
+          </p>
+          <div className="meta-chips">
+            {question.awsServices.map((svc) => (
+              <span key={svc} className="chip chip--cool">
+                {svc}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
