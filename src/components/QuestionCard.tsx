@@ -4,11 +4,13 @@ import {
   BookOpen,
   Bookmark,
   Check,
+  Cloud,
   SkipForward,
   Trash2,
   X,
 } from 'lucide-react';
 import { extractAcronymsForQuestion } from '../data/acronyms';
+import { extractServicesForQuestion } from '../data/awsServices';
 import { DOMAIN_BY_ID } from '../data/domains';
 import type { ShuffledQuestion } from '../types/question';
 import { ExplanationPanel } from './ExplanationPanel';
@@ -46,14 +48,21 @@ export function QuestionCard({
   const correctSet = new Set(question.correctOptionIds);
   const canCheck = selectedOptionIds.length === question.selectCount;
 
-  const [showAcronyms, setShowAcronyms] = useState(false);
+  const [activeHelper, setActiveHelper] = useState<
+    'none' | 'acronyms' | 'services'
+  >('none');
 
   useEffect(() => {
-    setShowAcronyms(false);
+    setActiveHelper('none');
   }, [question.id]);
 
   const promptAcronyms = useMemo(
     () => extractAcronymsForQuestion(question, false),
+    [question],
+  );
+
+  const promptServices = useMemo(
+    () => extractServicesForQuestion(question, false),
     [question],
   );
 
@@ -78,12 +87,33 @@ export function QuestionCard({
         </div>
 
         <div className="filter-group">
+          {promptServices.length > 0 && (
+            <button
+              type="button"
+              className={`btn ${activeHelper === 'services' ? 'btn--cool' : ''}`}
+              onClick={() =>
+                setActiveHelper((prev) =>
+                  prev === 'services' ? 'none' : 'services',
+                )
+              }
+              aria-expanded={activeHelper === 'services'}
+            >
+              <Cloud size={15} aria-hidden="true" />
+              <span>Services</span>
+              <span className="pill-count">{promptServices.length}</span>
+            </button>
+          )}
+
           {promptAcronyms.length > 0 && (
             <button
               type="button"
-              className={`btn ${showAcronyms ? 'btn--cool' : ''}`}
-              onClick={() => setShowAcronyms((prev) => !prev)}
-              aria-expanded={showAcronyms}
+              className={`btn ${activeHelper === 'acronyms' ? 'btn--cool' : ''}`}
+              onClick={() =>
+                setActiveHelper((prev) =>
+                  prev === 'acronyms' ? 'none' : 'acronyms',
+                )
+              }
+              aria-expanded={activeHelper === 'acronyms'}
             >
               <BookOpen size={15} aria-hidden="true" />
               <span>Acronyms</span>
@@ -121,7 +151,30 @@ export function QuestionCard({
       </div>
 
       <div className="question-body">
-        {showAcronyms && promptAcronyms.length > 0 && (
+        {activeHelper === 'services' && promptServices.length > 0 && (
+          <aside
+            className="acronyms-tray"
+            aria-label="AWS services in this question"
+          >
+            <h3 className="section-heading">AWS services in this question</h3>
+            <div className="acronyms-grid">
+              {promptServices.map((svc) => (
+                <div key={svc.name} className="acronym-item">
+                  <div className="filter-row">
+                    <strong className="acronym-term">{svc.name}</strong>
+                    {svc.isLatest && (
+                      <span className="chip chip--cool">Latest AWS</span>
+                    )}
+                  </div>
+                  <p className="acronym-expansion">{svc.useHint}</p>
+                  <p className="service-bestfor">Best for: {svc.bestFor}</p>
+                </div>
+              ))}
+            </div>
+          </aside>
+        )}
+
+        {activeHelper === 'acronyms' && promptAcronyms.length > 0 && (
           <aside className="acronyms-tray" aria-label="Acronyms in this question">
             <h3 className="section-heading">Acronyms in this question</h3>
             <div className="acronyms-grid">

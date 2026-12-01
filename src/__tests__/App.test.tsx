@@ -91,9 +91,13 @@ describe('SAA-C03 Drill App integration', () => {
     expect(screen.getAllByLabelText('Answer explanation')).toHaveLength(10);
   });
 
-  it('toggles question acronyms inline, shows Acronyms used after checking, and filters Glossary drawer', async () => {
+  it('toggles question acronyms and services inline, shows Service takeaway hints, and filters Glossary tabs', async () => {
     const user = userEvent.setup();
     render(<App />);
+
+    const servicesBtn = screen.getByRole('button', { name: /Services/i });
+    await user.click(servicesBtn);
+    expect(screen.getByLabelText('AWS services in this question')).toBeInTheDocument();
 
     const acronymsBtn = screen.getByRole('button', { name: /Acronyms/i });
     await user.click(acronymsBtn);
@@ -109,12 +113,19 @@ describe('SAA-C03 Drill App integration', () => {
     await user.click(screen.getByRole('button', { name: 'Check answer' }));
 
     expect(screen.getByText('Acronyms used')).toBeInTheDocument();
+    expect(screen.getAllByText(/Best for:/i).length).toBeGreaterThanOrEqual(1);
 
     await user.click(screen.getByRole('button', { name: 'Glossary' }));
-    expect(screen.getByLabelText('AWS acronym glossary')).toBeInTheDocument();
+    expect(screen.getByLabelText('Study glossary')).toBeInTheDocument();
 
     const searchInput = screen.getByLabelText('Search acronym or meaning');
     await user.type(searchInput, 'OAC');
     expect(screen.getByText('Origin Access Control')).toBeInTheDocument();
+
+    await user.clear(searchInput);
+    await user.click(screen.getByRole('tab', { name: 'AWS Services' }));
+    const serviceSearch = screen.getByLabelText('Search service or use case');
+    await user.type(serviceSearch, 'DSQL');
+    expect(screen.getByText('Amazon Aurora DSQL')).toBeInTheDocument();
   });
 });

@@ -890,6 +890,12 @@
   color: var(--color-muted);
 }
 
+.service-bestfor {
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--color-cool);
+}
+
 @media (max-width: 40rem) {
   .question-body {
     padding: var(--space-md) var(--space-sm);

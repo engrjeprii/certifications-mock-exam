@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { extractAcronymsForQuestion } from '../data/acronyms';
+import {
+  extractServicesForQuestion,
+  resolveHintsForQuestionServices,
+} from '../data/awsServices';
 import type { ShuffledQuestion } from '../types/question';
 
 interface ExplanationPanelProps {
@@ -22,6 +26,15 @@ export function ExplanationPanel({
     () => extractAcronymsForQuestion(question, true),
     [question],
   );
+
+  const serviceBreakdown = useMemo(() => {
+    const resolved = resolveHintsForQuestionServices(question.awsServices);
+    if (resolved.matched.length > 0) return resolved;
+    return {
+      matched: extractServicesForQuestion(question, true).slice(0, 4),
+      unmatchedLabels: resolved.unmatchedLabels,
+    };
+  }, [question]);
 
   const correctLetters = shuffledOptions
     .filter((o) => correctSet.has(o.id))
@@ -100,13 +113,31 @@ export function ExplanationPanel({
           <p className="explanation-prose">
             {question.explanation.serviceTakeaway}
           </p>
-          <div className="meta-chips">
-            {question.awsServices.map((svc) => (
-              <span key={svc} className="chip chip--cool">
-                {svc}
-              </span>
-            ))}
-          </div>
+          {serviceBreakdown.matched.length > 0 && (
+            <div className="acronyms-grid">
+              {serviceBreakdown.matched.map((svc) => (
+                <div key={svc.name} className="acronym-item">
+                  <div className="filter-row">
+                    <strong className="acronym-term">{svc.name}</strong>
+                    {svc.isLatest && (
+                      <span className="chip chip--cool">Latest AWS</span>
+                    )}
+                  </div>
+                  <p className="acronym-expansion">{svc.useHint}</p>
+                  <p className="service-bestfor">Best for: {svc.bestFor}</p>
+                </div>
+              ))}
+            </div>
+          )}
+          {serviceBreakdown.unmatchedLabels.length > 0 && (
+            <div className="meta-chips">
+              {serviceBreakdown.unmatchedLabels.map((svc) => (
+                <span key={svc} className="chip chip--cool">
+                  {svc}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         {acronymsUsed.length > 0 && (
