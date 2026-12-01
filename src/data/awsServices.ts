@@ -599,7 +599,7 @@ export const AWS_SERVICES: AwsServiceHint[] = [
   },
   {
     name: 'Amazon Redshift',
-    aliases: ['Redshift', 'Redshift Serverless', 'Redshift RA3'],
+    aliases: ['Redshift', 'Redshift RA3'],
     category: 'Database & Analytics',
     useHint:
       'Petabyte-scale columnar OLAP data warehouse optimized for complex BI joins and aggregations.',
@@ -866,6 +866,463 @@ export const AWS_SERVICES: AwsServiceHint[] = [
     useHint:
       'Dedicated private fiber link (1 to 100+ Gbps) from on-premises to AWS bypassing public internet congestion and jitter.',
     bestFor: 'Predictable high-bandwidth hybrid transfers and consistent low-latency links.',
+  },
+  {
+    name: 'Amazon EKS Pod Identity',
+    aliases: ['EKS Pod Identity'],
+    category: 'Security & Identity',
+    useHint:
+      'Associates IAM roles directly with EKS service accounts using pods.eks.amazonaws.com without per-cluster OIDC providers.',
+    bestFor: 'Multi-cluster Kubernetes workloads needing simple, reusable IAM role trust relationships.',
+    isLatest: true,
+  },
+  {
+    name: 'AWS IAM Roles Anywhere',
+    aliases: ['IAM Roles Anywhere'],
+    category: 'Security & Identity',
+    useHint:
+      'Exchanges X.509 certificates from your corporate PKI or AWS Private CA for temporary STS IAM credentials outside AWS.',
+    bestFor: 'On-premises or hybrid servers needing S3/AWS access without static IAM access keys.',
+    isLatest: true,
+  },
+  {
+    name: 'AWS Private CA',
+    aliases: ['Private CA', 'AWS Private Certificate Authority'],
+    category: 'Security & Identity',
+    useHint:
+      'Managed private PKI hierarchy issuing internal X.509 and mutual TLS (mTLS) certificates hidden from public CT logs.',
+    bestFor: 'Internal microservice mTLS, IoT devices, and IAM Roles Anywhere trust anchors.',
+  },
+  {
+    name: 'Amazon Verified Permissions',
+    aliases: ['Verified Permissions'],
+    category: 'Security & Identity',
+    useHint:
+      'Managed application authorization engine evaluating declarative Cedar policies in milliseconds.',
+    bestFor: 'Externalizing fine-grained RBAC/ABAC SaaS permissions out of custom app code.',
+    isLatest: true,
+  },
+  {
+    name: 'AWS Systems Manager Session Manager',
+    aliases: ['Session Manager'],
+    category: 'Security & Identity',
+    useHint:
+      'Provides IAM-authenticated interactive shell access to private EC2 instances with zero open SSH ports or bastion hosts.',
+    bestFor: 'Zero-bastion EC2 administration with full session logging to S3 and CloudTrail.',
+  },
+  {
+    name: 'AWS CloudTrail',
+    aliases: ['CloudTrail', 'Organization trail'],
+    category: 'Security & Identity',
+    useHint:
+      'Records AWS API activity across accounts; organization trails and log file integrity validation prove audit immutability.',
+    bestFor: 'Security auditing, governance forensics, and IAM Access Analyzer policy generation.',
+  },
+  {
+    name: 'AWS Certificate Manager (ACM)',
+    aliases: ['Certificate Manager', 'ACM'],
+    category: 'Security & Identity',
+    useHint:
+      'Provisions free public SSL/TLS certificates for ALB, CloudFront, and API Gateway with automatic DNS-validated renewal.',
+    bestFor: 'Zero-maintenance public HTTPS endpoints.',
+  },
+  {
+    name: 'AWS CloudHSM',
+    aliases: ['CloudHSM'],
+    category: 'Security & Identity',
+    useHint:
+      'Dedicated single-tenant FIPS 140-3 Level 3 HSM appliances inside your VPC under exclusive customer cryptographic custody.',
+    bestFor: 'Strict banking/regulatory mandates forbidding multi-tenant HSM key storage.',
+  },
+  {
+    name: 'AWS Nitro Enclaves',
+    aliases: ['Nitro Enclaves', 'Nitro Enclave'],
+    category: 'Security & Identity',
+    useHint:
+      'Isolated, hardened confidential-computing VM inside EC2 protecting in-use memory even from parent OS root admins.',
+    bestFor: 'Processing decrypted PII/genomic/financial data with cryptographic KMS attestation.',
+  },
+  {
+    name: 'AWS Config',
+    aliases: ['AWS Config'],
+    category: 'Security & Identity',
+    useHint:
+      'Tracks continuous resource configuration history and evaluates compliance rules paired with SSM Automation remediation.',
+    bestFor: 'Detecting and auto-remediating public S3 buckets or 0.0.0.0/0 SSH security groups.',
+  },
+  {
+    name: 'AWS Artifact',
+    aliases: ['AWS Artifact'],
+    category: 'Security & Identity',
+    useHint:
+      'Self-service portal to download AWS third-party SOC 1/2/3, ISO 27001, PCI-DSS reports and accept HIPAA BAAs.',
+    bestFor: 'Sharing AWS’s own infrastructure compliance attestations with auditors or customers.',
+  },
+  {
+    name: 'AWS Audit Manager',
+    aliases: ['Audit Manager'],
+    category: 'Security & Identity',
+    useHint:
+      'Continuously collects and maps your account’s Config, CloudTrail, and Security Hub evidence to HIPAA/PCI/SOC frameworks.',
+    bestFor: 'Eliminating manual compliance screenshots during recurring enterprise audits.',
+  },
+  {
+    name: 'Amazon S3 Access Grants',
+    aliases: ['S3 Access Grants'],
+    category: 'Security & Identity',
+    useHint:
+      'Maps corporate directory groups (via IAM Identity Center) directly to granular S3 bucket/prefix permissions.',
+    bestFor: 'Scaling enterprise data-lake S3 permissions past the 20 KB bucket policy limit.',
+    isLatest: true,
+  },
+  {
+    name: 'S3 Presigned URLs',
+    aliases: ['Presigned URL', 'Presigned URLs'],
+    category: 'Security & Identity',
+    useHint:
+      'Time-limited signed URLs minted by an authorized backend allowing temporary direct S3 upload/download on private buckets.',
+    bestFor: 'Large browser/mobile object transfers without proxying binaries through Lambda or EC2.',
+  },
+  {
+    name: 'S3 Block Public Access',
+    aliases: ['Block Public Access', 'Bucket owner enforced'],
+    category: 'Security & Identity',
+    useHint:
+      'Account and bucket guardrail overriding public policies/ACLs; Bucket owner enforced disables ACLs cleanly.',
+    bestFor: 'Preventing accidental public S3 exposure across member accounts.',
+  },
+  {
+    name: 'AWS Control Tower',
+    aliases: ['Control Tower'],
+    category: 'Cost & Governance',
+    useHint:
+      'Orchestrates a governed multi-account landing zone with Account Factory, preventive SCPs/RCPs, and detective Config guardrails.',
+    bestFor: 'Standing up compliant multi-account AWS Organizations rapidly.',
+  },
+  {
+    name: 'AWS Lake Formation',
+    aliases: ['Lake Formation'],
+    category: 'Security & Identity',
+    useHint:
+      'Centralizes table, column, row, and cell-level permissions on S3 data lakes queried by Athena, EMR, and Redshift.',
+    bestFor: 'Restricting sensitive columns/rows on shared Parquet tables without duplicating S3 files.',
+  },
+  {
+    name: 'Amazon Route 53 Resolver DNS Firewall',
+    aliases: ['DNS Firewall'],
+    category: 'Security & Identity',
+    useHint:
+      'Filters outbound VPC DNS queries against managed threat lists or custom allow/deny domain rules.',
+    bestFor: 'Blocking compromised EC2 instances from resolving C2 domains or tunneling data via DNS.',
+  },
+  {
+    name: 'EC2 IMDSv2',
+    aliases: ['IMDSv2'],
+    category: 'Security & Identity',
+    useHint:
+      'Session-token-required EC2 metadata protocol blocking GET-only SSRF attacks against 169.254.169.254.',
+    bestFor: 'Hardening EC2 instance profile IAM credentials against web SSRF.',
+  },
+  {
+    name: 'VPC Flow Logs & Traffic Mirroring',
+    aliases: ['VPC Flow Logs', 'Traffic Mirroring', 'VPC Traffic Mirroring'],
+    category: 'Networking & Edge',
+    useHint:
+      'Flow Logs log IP/port accept/reject metadata to S3; Traffic Mirroring copies full L7 packet payloads to out-of-band IDS appliances.',
+    bestFor: 'Network audit logs (Flow Logs) vs deep packet forensics (Traffic Mirroring).',
+  },
+  {
+    name: 'Amazon S3 Metadata',
+    aliases: ['S3 Metadata'],
+    category: 'Storage',
+    useHint:
+      'Automatically captures system attributes and user tags into a near-real-time Apache Iceberg table queryable with SQL.',
+    bestFor: 'Discovering and auditing billions of S3 objects in seconds without 24h S3 Inventory lag.',
+    isLatest: true,
+  },
+  {
+    name: 'Amazon MQ',
+    aliases: ['Amazon MQ'],
+    category: 'Integration & AI',
+    useHint:
+      'Managed Apache ActiveMQ and RabbitMQ brokers supporting standard JMS, AMQP, MQTT, and STOMP protocols with Multi-AZ HA.',
+    bestFor: 'Migrating existing enterprise message brokers without rewriting code to SQS/SNS.',
+  },
+  {
+    name: 'Amazon MSK',
+    aliases: ['MSK', 'MSK Replicator'],
+    category: 'Integration & AI',
+    useHint:
+      'Managed Apache Kafka across multiple AZs with automatic broker recovery and cross-Region MSK Replicator.',
+    bestFor: 'Workloads requiring native Kafka APIs, consumer groups, Kafka Connect, and log compaction.',
+  },
+  {
+    name: 'Amazon Kinesis Data Streams',
+    aliases: ['Kinesis Data Streams', 'Kinesis Data Stream'],
+    category: 'Integration & AI',
+    useHint:
+      'Real-time ordered streaming ingestion supporting Provisioned or zero-management On-Demand shard auto-scaling.',
+    bestFor: 'High-throughput clickstreams, telemetry, and bursty real-time event pipelines.',
+  },
+  {
+    name: 'DynamoDB Point-in-Time Recovery (PITR)',
+    aliases: ['Point-in-Time Recovery', 'PITR'],
+    category: 'Database & Analytics',
+    useHint:
+      'Continuous 35-day per-second incremental DynamoDB backups with zero production throughput impact.',
+    bestFor: 'Recovering from accidental scripts or logical overwrites down to the exact second.',
+  },
+  {
+    name: 'Aurora Backtrack & Cloning',
+    aliases: ['Aurora Backtrack', 'Aurora Cloning', 'Aurora Clone'],
+    category: 'Database & Analytics',
+    useHint:
+      'Backtrack rewinds Aurora MySQL in-place in seconds; Cloning creates copy-on-write test clusters in minutes.',
+    bestFor: 'Instant rollback from bad UPDATEs (Backtrack) and fast QA copies (Cloning).',
+  },
+  {
+    name: 'EFS Replication',
+    aliases: ['EFS Replication'],
+    category: 'Storage',
+    useHint:
+      'Continuously replicates EFS POSIX file systems to another Region (RPO under 15 minutes) with zero rsync servers.',
+    bestFor: 'Cross-Region disaster recovery for shared Linux EFS workloads.',
+  },
+  {
+    name: 'Amazon FSx for NetApp ONTAP',
+    aliases: ['FSx for NetApp ONTAP', 'NetApp ONTAP'],
+    category: 'Storage',
+    useHint:
+      'Multi-AZ multiprotocol storage supporting NFS, SMB, and iSCSI concurrently with SnapMirror and deduplication.',
+    bestFor: 'Mixed Linux/Windows shared file workloads and NetApp SnapMirror migrations.',
+  },
+  {
+    name: 'AWS Storage Gateway',
+    aliases: ['Storage Gateway', 'S3 File Gateway'],
+    category: 'Storage',
+    useHint:
+      'On-premises hybrid gateway providing low-latency LAN NFS/SMB/iSCSI/VTL caching backed durably by AWS S3/EBS.',
+    bestFor: 'Local clinic/branch SMB file caching seamlessly tiered to S3.',
+  },
+  {
+    name: 'AWS DataSync',
+    aliases: ['DataSync'],
+    category: 'Storage',
+    useHint:
+      'High-speed online migration engine syncing NFS/SMB/object storage to S3, EFS, or FSx with throttling and checksums.',
+    bestFor: 'Large online incremental data migrations over WAN or Direct Connect.',
+  },
+  {
+    name: 'AWS Elastic Disaster Recovery (AWS DRS)',
+    aliases: ['Elastic Disaster Recovery', 'AWS DRS'],
+    category: 'Compute',
+    useHint:
+      'Continuous block-level replication to lightweight staging storage with sub-minute RPO and fast EC2 failover/failback.',
+    bestFor: 'On-premises VMware/physical server DR into AWS without idle production EC2 cost.',
+  },
+  {
+    name: 'Amazon Route 53 ARC',
+    aliases: ['Route 53 ARC', 'Zonal Shift', 'Zonal Autoshift'],
+    category: 'Networking & Edge',
+    useHint:
+      'Rapidly shifts ALB/NLB/EKS traffic away from a single impaired Availability Zone in seconds without DNS propagation.',
+    bestFor: 'Surviving single-AZ gray failures cleanly.',
+    isLatest: true,
+  },
+  {
+    name: 'AWS Site-to-Site VPN',
+    aliases: ['Site-to-Site VPN'],
+    category: 'Networking & Edge',
+    useHint:
+      'Managed dual-tunnel IPsec VPN over the internet connecting on-premises networks to VPCs or Transit Gateways in minutes.',
+    bestFor: 'Quick encrypted hybrid connectivity or automatic BGP failover behind Direct Connect.',
+  },
+  {
+    name: 'EventBridge Archive & Replay',
+    aliases: ['EventBridge Archive', 'EventBridge Replay'],
+    category: 'Integration & AI',
+    useHint:
+      'Durably records EventBridge bus events and replays chosen time windows to specific rules without upstream resends.',
+    bestFor: 'Recovering cleanly from downstream consumer bugs or lost event processing.',
+  },
+  {
+    name: 'S3 Transfer Acceleration & Multipart Upload',
+    aliases: ['Transfer Acceleration', 'Multipart Upload'],
+    category: 'Storage',
+    useHint:
+      'Transfer Acceleration routes long-haul uploads via CloudFront edges; Multipart Upload parallelizes chunks (required >5 GB).',
+    bestFor: 'Fast, resilient multi-GB global uploads into a central S3 bucket.',
+  },
+  {
+    name: 'S3 Byte-Range Fetches',
+    aliases: ['Byte-Range Fetches'],
+    category: 'Storage',
+    useHint:
+      'Uses parallel HTTP Range requests to download large S3 objects faster or read small byte slices.',
+    bestFor: 'High-speed multi-threaded S3 downloads and partial file reads.',
+  },
+  {
+    name: 'Amazon ElastiCache Serverless',
+    aliases: ['ElastiCache Serverless'],
+    category: 'Database & Analytics',
+    useHint:
+      'Serverless Valkey/Redis caching that scales memory and throughput automatically in seconds with zero shard planning.',
+    bestFor: 'Unpredictable viral session/cache spikes with zero cluster maintenance.',
+    isLatest: true,
+  },
+  {
+    name: 'Amazon MemoryDB',
+    aliases: ['MemoryDB'],
+    category: 'Database & Analytics',
+    useHint:
+      'Durable Redis/Valkey-compatible primary in-memory database persisting every write to a Multi-AZ transactional log.',
+    bestFor: 'Microsecond in-memory performance requiring zero-data-loss primary DB durability.',
+  },
+  {
+    name: 'Amazon Neptune',
+    aliases: ['Neptune'],
+    category: 'Database & Analytics',
+    useHint:
+      'Managed graph database supporting Gremlin, openCypher, and SPARQL for millisecond multi-hop traversals.',
+    bestFor: 'Fraud rings, knowledge graphs, social networks, and recommendation engines.',
+  },
+  {
+    name: 'Amazon DocumentDB',
+    aliases: ['DocumentDB'],
+    category: 'Database & Analytics',
+    useHint:
+      'Managed MongoDB-compatible JSON document database with Multi-AZ distributed storage and read replicas.',
+    bestFor: 'Lift-and-shift MongoDB workloads preserving Mongoose/MongoDB drivers.',
+  },
+  {
+    name: 'Amazon OpenSearch Serverless',
+    aliases: ['OpenSearch Serverless'],
+    category: 'Database & Analytics',
+    useHint:
+      'Auto-scaling OpenSearch Compute Units (OCUs) decoupling search/indexing from S3 storage with zero shard sizing.',
+    bestFor: 'Bursty full-text search and vector workloads without managing cluster nodes.',
+    isLatest: true,
+  },
+  {
+    name: 'AWS AppSync',
+    aliases: ['AppSync'],
+    category: 'Integration & AI',
+    useHint:
+      'Serverless GraphQL service connecting DynamoDB, Aurora, and Lambda with real-time WebSocket subscriptions and offline sync.',
+    bestFor: 'Collaborative mobile/web apps needing GraphQL and live real-time updates.',
+  },
+  {
+    name: 'AWS Local Zones',
+    aliases: ['Local Zones', 'Local Zone'],
+    category: 'Compute',
+    useHint:
+      'Extends parent Region VPCs into metro cities for single-digit millisecond latency to local end users without hardware racks.',
+    bestFor: 'Metro VFX rendering, real-time gaming, and low-latency regional trading.',
+  },
+  {
+    name: 'AWS Wavelength',
+    aliases: ['Wavelength', 'Wavelength Zone'],
+    category: 'Compute',
+    useHint:
+      'Embeds AWS compute and GPUs inside 5G telecom carrier networks for ultra-low-latency mobile edge apps.',
+    bestFor: '5G drones, connected vehicles, and mobile AR/VR needing <15 ms round trips.',
+  },
+  {
+    name: 'Amazon FSx for OpenZFS',
+    aliases: ['FSx for OpenZFS'],
+    category: 'Storage',
+    useHint:
+      'High-IOPS (1M+ IOPS), sub-ms Linux NFS file system with instant zero-copy ZFS snapshots and clones.',
+    bestFor: 'EDA chip design, CI build branching, and extreme Linux NFS performance.',
+  },
+  {
+    name: 'Amazon S3 One Zone-IA',
+    aliases: ['S3 One Zone-IA', 'One Zone-IA'],
+    category: 'Cost & Governance',
+    useHint:
+      'Single-AZ infrequent access tier priced 20% below Standard-IA with millisecond retrieval.',
+    bestFor: 'Infrequently accessed secondary thumbnails or easily recreatable derived data.',
+  },
+  {
+    name: 'EFS Lifecycle Management',
+    aliases: ['EFS Lifecycle Management', 'EFS Infrequent Access', 'EFS Archive'],
+    category: 'Cost & Governance',
+    useHint:
+      'Automatically tiers inactive POSIX files to EFS IA (up to 92% cheaper) and EFS Archive under one namespace.',
+    bestFor: 'Slashing storage bills on large aging Linux EFS shares with zero app changes.',
+  },
+  {
+    name: 'Aurora I/O-Optimized',
+    aliases: ['Aurora I/O-Optimized'],
+    category: 'Cost & Governance',
+    useHint:
+      'Aurora cluster mode eliminating per-million I/O request charges in exchange for a slightly higher flat instance/storage rate.',
+    bestFor: 'I/O-heavy 24/7 Aurora clusters where I/O exceeds 25% of total Aurora spend.',
+  },
+  {
+    name: 'Amazon Redshift Serverless',
+    aliases: ['Redshift Serverless'],
+    category: 'Cost & Governance',
+    useHint:
+      'Automatically scales Redshift Processing Units (RPUs) per second during queries and bills zero compute when idle.',
+    bestFor: 'Intermittent or sporadic BI reporting without idle 24/7 node charges.',
+  },
+  {
+    name: 'AWS Fargate Spot',
+    aliases: ['Fargate Spot'],
+    category: 'Cost & Governance',
+    useHint:
+      'Runs fault-tolerant ECS Fargate containers at up to 70% discount with a 2-minute interruption notice.',
+    bestFor: 'Stateless or checkpointed serverless container batch jobs.',
+  },
+  {
+    name: 'AWS Cost Anomaly Detection',
+    aliases: ['Cost Anomaly Detection'],
+    category: 'Cost & Governance',
+    useHint:
+      'Free ML monitor learning daily AWS spend baselines and sending root-cause spike alerts via SNS/email/Slack.',
+    bestFor: 'Catching runaway loops or unexpected billing spikes within hours.',
+  },
+  {
+    name: 'AWS Billing Conductor',
+    aliases: ['Billing Conductor'],
+    category: 'Cost & Governance',
+    useHint:
+      'Generates custom pro forma chargeback/showback rates and markups across billing groups inside an AWS Organization.',
+    bestFor: 'MSPs and enterprise FinOps teams allocating custom rates without losing Org discounts.',
+  },
+  {
+    name: 'AWS Organizations Consolidated Billing',
+    aliases: ['Consolidated Billing'],
+    category: 'Cost & Governance',
+    useHint:
+      'Aggregates usage across Organization member accounts for volume-tier discounts and shared RI/Savings Plan savings.',
+    bestFor: 'Capturing multi-account discounts automatically while preserving account isolation.',
+  },
+  {
+    name: 'Amazon EventBridge Scheduler',
+    aliases: ['EventBridge Scheduler'],
+    category: 'Cost & Governance',
+    useHint:
+      'Serverless cron/one-time scheduler invoking AWS APIs directly (such as RDS/EC2 start and stop on business schedules).',
+    bestFor: 'Automating nights-and-weekends shutdown of non-production RDS/EC2 resources.',
+  },
+  {
+    name: 'AWS Trusted Advisor',
+    aliases: ['Trusted Advisor'],
+    category: 'Cost & Governance',
+    useHint:
+      'Built-in inspector flagging idle ELBs, unassociated EIPs, underutilized EC2/RDS, and security/fault-tolerance gaps.',
+    bestFor: 'Quick zero-setup account hygiene and idle-resource audits (full checks on Business/Enterprise Support).',
+  },
+  {
+    name: 'CloudWatch Logs Infrequent Access',
+    aliases: ['CloudWatch Logs Infrequent Access', 'CloudWatch Logs'],
+    category: 'Cost & Governance',
+    useHint:
+      'Halves CloudWatch Logs ingestion cost (50% discount) for compliance/audit logs queried ad hoc without metric filters or Live Tail.',
+    bestFor: 'High-volume VPC Flow Logs and compliance logs retained long-term.',
+    isLatest: true,
   },
 ];
 

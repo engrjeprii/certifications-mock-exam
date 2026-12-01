@@ -3,25 +3,31 @@ import { VERIFIED_QUESTIONS } from '../questions';
 import { DOMAINS } from '../domains';
 
 describe('VERIFIED_QUESTIONS bank integrity', () => {
-  it('contains exactly 60 verified questions', () => {
-    expect(VERIFIED_QUESTIONS).toHaveLength(60);
+  it('contains exactly 150 verified questions', () => {
+    expect(VERIFIED_QUESTIONS).toHaveLength(150);
   });
 
-  it('matches official SAA-C03 domain counts (18 / 16 / 14 / 12)', () => {
+  it('matches official SAA-C03 domain counts (45 / 39 / 36 / 30)', () => {
     const counts = new Map<number, number>();
     for (const q of VERIFIED_QUESTIONS) {
       counts.set(q.domain, (counts.get(q.domain) ?? 0) + 1);
     }
-    expect(counts.get(1)).toBe(18);
-    expect(counts.get(2)).toBe(16);
-    expect(counts.get(3)).toBe(14);
-    expect(counts.get(4)).toBe(12);
+    expect(counts.get(1)).toBe(45);
+    expect(counts.get(2)).toBe(39);
+    expect(counts.get(3)).toBe(36);
+    expect(counts.get(4)).toBe(30);
     expect(DOMAINS).toHaveLength(4);
   });
 
-  it('has unique IDs and verified source on all built-in questions', () => {
+  it('has unique IDs, distinct scenarios, and verified source on all built-in questions', () => {
     const ids = new Set(VERIFIED_QUESTIONS.map((q) => q.id));
     expect(ids.size).toBe(VERIFIED_QUESTIONS.length);
+
+    const scenarioPrefixes = new Set(
+      VERIFIED_QUESTIONS.map((q) => q.scenario.trim().slice(0, 60).toLowerCase()),
+    );
+    expect(scenarioPrefixes.size).toBe(VERIFIED_QUESTIONS.length);
+
     for (const q of VERIFIED_QUESTIONS) {
       expect(q.source).toBe('verified');
       expect(q.awsServices.length).toBeGreaterThanOrEqual(1);
@@ -58,11 +64,11 @@ describe('VERIFIED_QUESTIONS bank integrity', () => {
     }
   });
 
-  it('covers at least 24 latest AWS (2024-2026) questions and at least 10 multi-select questions', () => {
+  it('covers at least 55 latest AWS (2024-2026) questions and at least 28 multi-select questions', () => {
     const latestCount = VERIFIED_QUESTIONS.filter((q) => q.isLatestAws).length;
     const multiCount = VERIFIED_QUESTIONS.filter((q) => q.selectCount === 2).length;
-    expect(latestCount).toBeGreaterThanOrEqual(24);
-    expect(multiCount).toBeGreaterThanOrEqual(10);
+    expect(latestCount).toBeGreaterThanOrEqual(55);
+    expect(multiCount).toBeGreaterThanOrEqual(28);
   });
 
   it('never recommends legacy CloudFront OAI as a correct answer', () => {

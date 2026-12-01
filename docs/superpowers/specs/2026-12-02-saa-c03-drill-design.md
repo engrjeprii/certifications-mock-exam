@@ -6,11 +6,11 @@ Build a study-first web app for AWS Certified Solutions Architect – Associate 
 ## 2. Goals, Non-Goals & Anti-Goals
 **Goals:**
 - Instant-start local web app in `/home/albietot/saa-c03-drill` with zero API key or backend required.
-- Built-in verified bank of 60 realistic SAA-C03 scenario questions matching official exam domain weights:
-  - Domain 1 — Design Secure Architectures (30% = 18 questions)
-  - Domain 2 — Design Resilient Architectures (26% = 16 questions)
-  - Domain 3 — Design High-Performing Architectures (24% = 14 questions)
-  - Domain 4 — Design Cost-Optimized Architectures (20% = 12 questions)
+- Built-in verified bank of 150 realistic SAA-C03 scenario questions matching official exam domain weights:
+  - Domain 1 — Design Secure Architectures (30% = 45 questions)
+  - Domain 2 — Design Resilient Architectures (26% = 39 questions)
+  - Domain 3 — Design High-Performing Architectures (24% = 36 questions)
+  - Domain 4 — Design Cost-Optimized Architectures (20% = 30 questions)
 - Mix of single-choice ("Choose ONE", ~80%) and multi-select ("Choose TWO", ~20%) scenarios, with strong coverage (~40%+) of 2024–2026 AWS services (S3 Tables, S3 Vectors, S3 Metadata, S3 Express One Zone, Aurora DSQL, Aurora Serverless v2 scale-to-zero, EKS Auto Mode, Lambda Managed Instances, Lambda Durable Functions, Lambda SnapStart, Amazon Bedrock Knowledge Bases / Guardrails / AgentCore, CloudFront VPC Origins & OAC, DynamoDB Multi-Region Strong Consistency & Warm Throughput, VPC Lattice, EventBridge Pipes, IAM Identity Center & Access Analyzer, ElastiCache for Valkey, Organizations RCPs).
 - Structured, learning-first answer explanation revealed immediately in Study Mode (and after submission in Timed Set Mode):
   1. Why the correct answer(s) win (architectural trade-offs & Well-Architected reasoning)
