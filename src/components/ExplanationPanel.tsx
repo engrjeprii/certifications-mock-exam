@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
+import { extractAcronymsForQuestion } from '../data/acronyms';
 import type { ShuffledQuestion } from '../types/question';
 
 interface ExplanationPanelProps {
@@ -15,6 +17,11 @@ export function ExplanationPanel({
   const { question, shuffledOptions } = shuffled;
   const correctSet = new Set(question.correctOptionIds);
   const selectedSet = new Set(selectedOptionIds);
+
+  const acronymsUsed = useMemo(
+    () => extractAcronymsForQuestion(question, true),
+    [question],
+  );
 
   const correctLetters = shuffledOptions
     .filter((o) => correctSet.has(o.id))
@@ -101,6 +108,21 @@ export function ExplanationPanel({
             ))}
           </div>
         </div>
+
+        {acronymsUsed.length > 0 && (
+          <div className="explanation-block">
+            <h3 className="section-heading">Acronyms used</h3>
+            <div className="acronyms-grid">
+              {acronymsUsed.map((entry) => (
+                <div key={entry.acronym} className="acronym-item">
+                  <strong className="acronym-term">{entry.acronym}</strong>
+                  <p className="acronym-expansion">{entry.expansion}</p>
+                  {entry.note && <p className="acronym-note">{entry.note}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

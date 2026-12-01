@@ -35,6 +35,7 @@ import { TimedSetView } from './components/TimedSetView';
 import { SettingsDrawer } from './components/SettingsDrawer';
 import { AiGenerateModal } from './components/AiGenerateModal';
 import { ProgressDrawer } from './components/ProgressDrawer';
+import { GlossaryDrawer } from './components/GlossaryDrawer';
 
 const DEFAULT_FILTERS: StudyFilters = {
   domain: 'all',
@@ -51,6 +52,7 @@ export function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isProgressOpen, setIsProgressOpen] = useState(false);
   const [isGenerateOpen, setIsGenerateOpen] = useState(false);
+  const [isGlossaryOpen, setIsGlossaryOpen] = useState(false);
 
   const allQuestions = useMemo(
     () => [...progress.aiQuestions, ...VERIFIED_QUESTIONS],
@@ -197,7 +199,14 @@ export function App() {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (mode !== 'study' || !currentShuffled) return;
-      if (isSettingsOpen || isProgressOpen || isGenerateOpen) return;
+      if (
+        isSettingsOpen ||
+        isProgressOpen ||
+        isGenerateOpen ||
+        isGlossaryOpen
+      ) {
+        return;
+      }
 
       const target = event.target as HTMLElement | null;
       if (
@@ -247,6 +256,7 @@ export function App() {
     isSettingsOpen,
     isProgressOpen,
     isGenerateOpen,
+    isGlossaryOpen,
     isSubmitted,
     selectedOptionIds.length,
     handleToggleOption,
@@ -279,6 +289,7 @@ export function App() {
         onModeChange={setMode}
         progress={progress}
         aiSettings={aiSettings}
+        onOpenGlossary={() => setIsGlossaryOpen(true)}
         onOpenProgress={() => setIsProgressOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
       />
@@ -403,6 +414,15 @@ export function App() {
           );
         }}
         onClose={() => setIsProgressOpen(false)}
+      />
+
+      <GlossaryDrawer
+        isOpen={isGlossaryOpen}
+        currentQuestion={
+          mode === 'study' ? (currentShuffled?.question ?? null) : null
+        }
+        isSubmitted={isSubmitted}
+        onClose={() => setIsGlossaryOpen(false)}
       />
     </div>
   );

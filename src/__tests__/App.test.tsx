@@ -90,4 +90,31 @@ describe('SAA-C03 Drill App integration', () => {
     expect(screen.getByText('Timed set summary')).toBeInTheDocument();
     expect(screen.getAllByLabelText('Answer explanation')).toHaveLength(10);
   });
+
+  it('toggles question acronyms inline, shows Acronyms used after checking, and filters Glossary drawer', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const acronymsBtn = screen.getByRole('button', { name: /Acronyms/i });
+    await user.click(acronymsBtn);
+    expect(screen.getByLabelText('Acronyms in this question')).toBeInTheDocument();
+
+    const choiceGroup = screen.getByRole('group', { name: 'Answer choices' });
+    const choiceButtons = within(choiceGroup).getAllByRole('button');
+    await user.click(choiceButtons[0]);
+    const checkBtn = screen.getByRole('button', { name: 'Check answer' });
+    if (checkBtn.hasAttribute('disabled')) {
+      await user.click(choiceButtons[1]);
+    }
+    await user.click(screen.getByRole('button', { name: 'Check answer' }));
+
+    expect(screen.getByText('Acronyms used')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Glossary' }));
+    expect(screen.getByLabelText('AWS acronym glossary')).toBeInTheDocument();
+
+    const searchInput = screen.getByLabelText('Search acronym or meaning');
+    await user.type(searchInput, 'OAC');
+    expect(screen.getByText('Origin Access Control')).toBeInTheDocument();
+  });
 });

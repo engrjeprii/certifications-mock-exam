@@ -1,4 +1,4 @@
-import { BarChart3, Clock, KeyRound, Layers } from 'lucide-react';
+import { BarChart3, BookOpen, Clock, KeyRound, Layers } from 'lucide-react';
 import type { AiSettings, StudyMode, UserProgress } from '../types/question';
 
 interface TopBarProps {
@@ -6,6 +6,7 @@ interface TopBarProps {
   onModeChange: (mode: StudyMode) => void;
   progress: UserProgress;
   aiSettings: AiSettings;
+  onOpenGlossary: () => void;
   onOpenProgress: () => void;
   onOpenSettings: () => void;
 }
@@ -15,6 +16,7 @@ export function TopBar({
   onModeChange,
   progress,
   aiSettings,
+  onOpenGlossary,
   onOpenProgress,
   onOpenSettings,
 }: TopBarProps) {
@@ -64,6 +66,11 @@ export function TopBar({
               {progress.totalCorrect}/{progress.totalAttempted} ({pct}%)
             </span>
           </div>
+
+          <button type="button" className="btn" onClick={onOpenGlossary}>
+            <BookOpen size={15} aria-hidden="true" />
+            <span>Glossary</span>
+          </button>
 
           <button type="button" className="btn" onClick={onOpenProgress}>
             <BarChart3 size={15} aria-hidden="true" />

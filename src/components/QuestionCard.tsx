@@ -1,11 +1,14 @@
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  BookOpen,
   Bookmark,
   Check,
   SkipForward,
   Trash2,
   X,
 } from 'lucide-react';
+import { extractAcronymsForQuestion } from '../data/acronyms';
 import { DOMAIN_BY_ID } from '../data/domains';
 import type { ShuffledQuestion } from '../types/question';
 import { ExplanationPanel } from './ExplanationPanel';
@@ -43,6 +46,17 @@ export function QuestionCard({
   const correctSet = new Set(question.correctOptionIds);
   const canCheck = selectedOptionIds.length === question.selectCount;
 
+  const [showAcronyms, setShowAcronyms] = useState(false);
+
+  useEffect(() => {
+    setShowAcronyms(false);
+  }, [question.id]);
+
+  const promptAcronyms = useMemo(
+    () => extractAcronymsForQuestion(question, false),
+    [question],
+  );
+
   return (
     <article className="panel" aria-label="Practice question">
       <div className="panel-header">
@@ -64,6 +78,19 @@ export function QuestionCard({
         </div>
 
         <div className="filter-group">
+          {promptAcronyms.length > 0 && (
+            <button
+              type="button"
+              className={`btn ${showAcronyms ? 'btn--cool' : ''}`}
+              onClick={() => setShowAcronyms((prev) => !prev)}
+              aria-expanded={showAcronyms}
+            >
+              <BookOpen size={15} aria-hidden="true" />
+              <span>Acronyms</span>
+              <span className="pill-count">{promptAcronyms.length}</span>
+            </button>
+          )}
+
           <button
             type="button"
             className={`btn icon-btn ${isBookmarked ? 'btn--cool' : ''}`}
@@ -94,6 +121,20 @@ export function QuestionCard({
       </div>
 
       <div className="question-body">
+        {showAcronyms && promptAcronyms.length > 0 && (
+          <aside className="acronyms-tray" aria-label="Acronyms in this question">
+            <h3 className="section-heading">Acronyms in this question</h3>
+            <div className="acronyms-grid">
+              {promptAcronyms.map((entry) => (
+                <div key={entry.acronym} className="acronym-item">
+                  <strong className="acronym-term">{entry.acronym}</strong>
+                  <p className="acronym-expansion">{entry.expansion}</p>
+                </div>
+              ))}
+            </div>
+          </aside>
+        )}
+
         <p className="scenario-text">{question.scenario}</p>
 
         <p className="select-instruction">
