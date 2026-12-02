@@ -7,18 +7,19 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { AWS_SERVICES, type AwsServiceCategory } from '../data/awsServices';
+import type { AwsServiceCategory } from '../data/awsServices';
 import {
-  AWS_SERVICE_CATEGORIES,
   buildServiceQuizQuestion,
   type ServiceQuizDirection,
   type ServiceQuizFilters,
   type ServiceQuizPool,
   type ServiceQuizQuestion,
 } from '../lib/serviceQuiz';
+import type { CertificationPack } from '../types/certification';
 import type { UserProgress } from '../types/question';
 
 interface ServiceQuizViewProps {
+  certification: CertificationPack;
   progress: UserProgress;
   isModalOpen: boolean;
   initialPool?: ServiceQuizPool;
@@ -26,6 +27,7 @@ interface ServiceQuizViewProps {
 }
 
 export function ServiceQuizView({
+  certification,
   progress,
   isModalOpen,
   initialPool = 'all',
@@ -39,7 +41,7 @@ export function ServiceQuizView({
 
   const [question, setQuestion] = useState<ServiceQuizQuestion | null>(() =>
     buildServiceQuizQuestion(
-      AWS_SERVICES,
+      certification.services,
       { category: 'all', direction: 'mixed', pool: initialPool },
       progress.serviceQuiz,
     ),
@@ -51,20 +53,20 @@ export function ServiceQuizView({
   const poolCounts = useMemo(() => {
     const byCat =
       filters.category === 'all'
-        ? AWS_SERVICES
-        : AWS_SERVICES.filter((s) => s.category === filters.category);
+        ? certification.services
+        : certification.services.filter((s) => s.category === filters.category);
     const missedSet = new Set(progress.serviceQuiz.missedNames);
     return {
       all: byCat.length,
       latest: byCat.filter((s) => s.isLatest).length,
       missed: byCat.filter((s) => missedSet.has(s.name)).length,
     };
-  }, [filters.category, progress.serviceQuiz.missedNames]);
+  }, [certification.services, filters.category, progress.serviceQuiz.missedNames]);
 
   const drawNext = useCallback(
     (nextFilters: ServiceQuizFilters, excludeName?: string) => {
       const next = buildServiceQuizQuestion(
-        AWS_SERVICES,
+        certification.services,
         nextFilters,
         progress.serviceQuiz,
         excludeName,
@@ -74,7 +76,7 @@ export function ServiceQuizView({
       setIsSubmitted(false);
       setIsCorrect(false);
     },
-    [progress.serviceQuiz],
+    [certification.services, progress.serviceQuiz],
   );
 
   useEffect(() => {
@@ -175,7 +177,7 @@ export function ServiceQuizView({
               }
             >
               <option value="all">All categories</option>
-              {AWS_SERVICE_CATEGORIES.map((cat) => (
+              {certification.serviceCategories.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
                 </option>
@@ -220,7 +222,7 @@ export function ServiceQuizView({
           {(
             [
               { id: 'all', label: 'All services' },
-              { id: 'latest', label: 'Latest AWS' },
+              { id: 'latest', label: certification.latestFeatureLabel },
               { id: 'missed', label: 'Missed' },
             ] as const
           ).map((item) => (
@@ -250,7 +252,9 @@ export function ServiceQuizView({
                   : 'Identify functionality'}
               </span>
               {question.target.isLatest && (
-                <span className="chip chip--cool">Latest AWS</span>
+                <span className="chip chip--cool">
+                  {certification.latestFeatureLabel}
+                </span>
               )}
             </div>
           </div>

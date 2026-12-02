@@ -1072,17 +1072,29 @@ function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-const COMPILED_ACRONYMS = ACRONYMS.map((entry) => ({
+const DEFAULT_COMPILED_ACRONYMS = ACRONYMS.map((entry) => ({
   entry,
   regex: new RegExp(
     `(?<![A-Za-z0-9-])${escapeRegex(entry.acronym)}(?:'?s)?(?![A-Za-z0-9-])`,
   ),
 }));
 
-export function extractAcronymsFromText(text: string): AcronymEntry[] {
+export function extractAcronymsFromText(
+  text: string,
+  catalog: AcronymEntry[] = ACRONYMS,
+): AcronymEntry[] {
   if (!text) return [];
+  const compiled =
+    catalog === ACRONYMS
+      ? DEFAULT_COMPILED_ACRONYMS
+      : catalog.map((entry) => ({
+          entry,
+          regex: new RegExp(
+            `(?<![A-Za-z0-9-])${escapeRegex(entry.acronym)}(?:'?s)?(?![A-Za-z0-9-])`,
+          ),
+        }));
   const matches: AcronymEntry[] = [];
-  for (const { entry, regex } of COMPILED_ACRONYMS) {
+  for (const { entry, regex } of compiled) {
     if (regex.test(text)) {
       matches.push(entry);
     }
@@ -1093,6 +1105,7 @@ export function extractAcronymsFromText(text: string): AcronymEntry[] {
 export function extractAcronymsForQuestion(
   question: Question,
   includeExplanation: boolean,
+  catalog: AcronymEntry[] = ACRONYMS,
 ): AcronymEntry[] {
   const parts: string[] = [
     question.scenario,
@@ -1109,5 +1122,5 @@ export function extractAcronymsForQuestion(
     );
   }
 
-  return extractAcronymsFromText(parts.join(' '));
+  return extractAcronymsFromText(parts.join(' '), catalog);
 }

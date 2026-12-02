@@ -1,13 +1,38 @@
+import { DOMAINS } from '../data/domains';
 import type {
   AiSettings,
-  DomainId,
+  DomainMeta,
+  DomainStats,
   Question,
   ServiceQuizStats,
   UserProgress,
 } from '../types/question';
 
-const PROGRESS_KEY = 'saa_c03_progress_v1';
+const LEGACY_PROGRESS_KEY = 'saa_c03_progress_v1';
+const PROGRESS_KEY_PREFIX = 'cert_mock_progress_v2:';
+const ACTIVE_CERT_KEY = 'cert_mock_active_id_v1';
 const AI_SETTINGS_KEY = 'saa_c03_ai_settings_v1';
+
+function getProgressKey(certId: string): string {
+  return `${PROGRESS_KEY_PREFIX}${certId}`;
+}
+
+export function loadActiveCertificationId(defaultId = 'aws-saa-c03'): string {
+  try {
+    const raw = localStorage.getItem(ACTIVE_CERT_KEY);
+    return raw && raw.trim().length > 0 ? raw.trim() : defaultId;
+  } catch {
+    return defaultId;
+  }
+}
+
+export function saveActiveCertificationId(certId: string): void {
+  try {
+    localStorage.setItem(ACTIVE_CERT_KEY, certId);
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
+}
 
 export function createDefaultServiceQuizStats(): ServiceQuizStats {
   return {
@@ -19,14 +44,15 @@ export function createDefaultServiceQuizStats(): ServiceQuizStats {
   };
 }
 
-export function createDefaultProgress(): UserProgress {
+export function createDefaultProgress(
+  domains: DomainMeta[] = DOMAINS,
+): UserProgress {
+  const domainStats: Record<number, DomainStats> = {};
+  for (const domain of domains) {
+    domainStats[domain.id] = { attempted: 0, correct: 0 };
+  }
   return {
-    domainStats: {
-      1: { attempted: 0, correct: 0 },
-      2: { attempted: 0, correct: 0 },
-      3: { attempted: 0, correct: 0 },
-      4: { attempted: 0, correct: 0 },
-    },
+    domainStats,
     totalAttempted: 0,
     totalCorrect: 0,
     missedIds: [],
@@ -37,18 +63,29 @@ export function createDefaultProgress(): UserProgress {
   };
 }
 
-export function loadProgress(): UserProgress {
-  const fallback = createDefaultProgress();
+export function loadProgress(
+  certId = 'aws-saa-c03',
+  domains: DomainMeta[] = DOMAINS,
+): UserProgress {
+  const fallback = createDefaultProgress(domains);
   try {
-    const raw = localStorage.getItem(PROGRESS_KEY);
+    const raw =
+      localStorage.getItem(getProgressKey(certId)) ??
+      (certId === 'aws-saa-c03'
+        ? localStorage.getItem(LEGACY_PROGRESS_KEY)
+        : null);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<UserProgress>;
-    const domainStats: Record<DomainId, { attempted: number; correct: number }> = {
-      1: parsed.domainStats?.[1] ?? { attempted: 0, correct: 0 },
-      2: parsed.domainStats?.[2] ?? { attempted: 0, correct: 0 },
-      3: parsed.domainStats?.[3] ?? { attempted: 0, correct: 0 },
-      4: parsed.domainStats?.[4] ?? { attempted: 0, correct: 0 },
-    };
+    const domainStats: Record<number, DomainStats> = {};
+    for (const domain of domains) {
+      const existing = parsed.domainStats?.[domain.id];
+      domainStats[domain.id] =
+        existing &&
+        typeof existing.attempted === 'number' &&
+        typeof existing.correct === 'number'
+          ? { attempted: existing.attempted, correct: existing.correct }
+          : { attempted: 0, correct: 0 };
+    }
     const rawSq = parsed.serviceQuiz;
     const serviceQuiz: ServiceQuizStats = {
       attempted: typeof rawSq?.attempted === 'number' ? rawSq.attempted : 0,
@@ -72,9 +109,12 @@ export function loadProgress(): UserProgress {
   }
 }
 
-export function saveProgress(progress: UserProgress): void {
+export function saveProgress(
+  progress: UserProgress,
+  certId = 'aws-saa-c03',
+): void {
   try {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    localStorage.setItem(getProgressKey(certId), JSON.stringify(progress));
   } catch {
     // Ignore storage quota errors cleanly
   }
@@ -180,9 +220,12 @@ export function deleteAiQuestion(
   };
 }
 
-export function resetStudyProgress(progress: UserProgress): UserProgress {
+export function resetStudyProgress(
+  progress: UserProgress,
+  domains: DomainMeta[] = DOMAINS,
+): UserProgress {
   return {
-    ...createDefaultProgress(),
+    ...createDefaultProgress(domains),
     aiQuestions: progress.aiQuestions,
   };
 }

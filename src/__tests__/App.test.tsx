@@ -8,11 +8,23 @@ describe('SAA-C03 Drill App integration', () => {
     localStorage.clear();
   });
 
-  it('starts immediately with a verified question and no API key gate', () => {
+  it('starts immediately with a verified question, CertDrill brand, and working certification switcher', async () => {
+    const user = userEvent.setup();
     render(<App />);
-    expect(screen.getByText('SAA-C03 Drill')).toBeInTheDocument();
+    expect(screen.getByText('CertDrill')).toBeInTheDocument();
     expect(screen.getByText('Verified')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Check answer' })).toBeDisabled();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Switch certification' }),
+    );
+    expect(
+      screen.getByLabelText('Select certification'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('AWS Certified Solutions Architect - Associate'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('150 verified')).toBeInTheDocument();
   });
 
   it('checks an answer, reveals the 4-part explanation, updates score, and advances to next question', async () => {
@@ -119,17 +131,28 @@ describe('SAA-C03 Drill App integration', () => {
     expect(screen.getAllByText(/Best for:/i).length).toBeGreaterThanOrEqual(1);
 
     await user.click(screen.getByRole('button', { name: 'Glossary' }));
-    expect(screen.getByLabelText('Study glossary')).toBeInTheDocument();
+    const glossaryDialog = screen.getByLabelText('Study glossary');
+    expect(glossaryDialog).toBeInTheDocument();
 
-    const searchInput = screen.getByLabelText('Search acronym or meaning');
+    const searchInput = within(glossaryDialog).getByLabelText(
+      'Search acronym or meaning',
+    );
     await user.type(searchInput, 'OAC');
-    expect(screen.getByText('Origin Access Control')).toBeInTheDocument();
+    expect(
+      within(glossaryDialog).getByText('Origin Access Control'),
+    ).toBeInTheDocument();
 
     await user.clear(searchInput);
-    await user.click(screen.getByRole('tab', { name: 'AWS Services' }));
-    const serviceSearch = screen.getByLabelText('Search service or use case');
+    await user.click(
+      within(glossaryDialog).getByRole('tab', { name: /Services/i }),
+    );
+    const serviceSearch = within(glossaryDialog).getByLabelText(
+      'Search service or use case',
+    );
     await user.type(serviceSearch, 'DSQL');
-    expect(screen.getByText('Amazon Aurora DSQL')).toBeInTheDocument();
+    expect(
+      within(glossaryDialog).getByText('Amazon Aurora DSQL'),
+    ).toBeInTheDocument();
   });
 
   it('tests AWS service functionalities in Services quiz mode with 4-option comparison', async () => {

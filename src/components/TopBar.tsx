@@ -1,21 +1,34 @@
-import { BarChart3, BookOpen, Clock, Cloud, KeyRound, Layers } from 'lucide-react';
+import {
+  BarChart3,
+  BookOpen,
+  ChevronDown,
+  Clock,
+  Cloud,
+  KeyRound,
+  Layers,
+} from 'lucide-react';
+import type { CertificationPack } from '../types/certification';
 import type { AiSettings, StudyMode, UserProgress } from '../types/question';
 
 interface TopBarProps {
+  certification: CertificationPack;
   mode: StudyMode;
   onModeChange: (mode: StudyMode) => void;
   progress: UserProgress;
   aiSettings: AiSettings;
+  onOpenCertSwitcher: () => void;
   onOpenGlossary: () => void;
   onOpenProgress: () => void;
   onOpenSettings: () => void;
 }
 
 export function TopBar({
+  certification,
   mode,
   onModeChange,
   progress,
   aiSettings,
+  onOpenCertSwitcher,
   onOpenGlossary,
   onOpenProgress,
   onOpenSettings,
@@ -31,13 +44,23 @@ export function TopBar({
       : aiSettings.provider === 'gemini'
         ? 'Gemini'
         : 'Custom AI';
+  const supportsServiceQuiz = certification.services.length >= 4;
 
   return (
     <header className="topbar">
       <div className="app-container topbar-inner">
         <div className="topbar-brand">
-          <span className="wordmark">SAA-C03 Drill</span>
-          <span className="wordmark-sub">AWS Solutions Architect Practice</span>
+          <span className="wordmark">CertDrill</span>
+          <button
+            type="button"
+            className="btn cert-switch-btn"
+            onClick={onOpenCertSwitcher}
+            aria-label="Switch certification"
+          >
+            <span className="chip chip--cool">{certification.vendor}</span>
+            <span>{certification.code}</span>
+            <ChevronDown size={14} aria-hidden="true" />
+          </button>
         </div>
 
         <div className="topbar-actions">
@@ -50,14 +73,16 @@ export function TopBar({
               <Layers size={15} aria-hidden="true" />
               <span>Study</span>
             </button>
-            <button
-              type="button"
-              className={`seg-btn ${mode === 'services' ? 'is-active' : ''}`}
-              onClick={() => onModeChange('services')}
-            >
-              <Cloud size={15} aria-hidden="true" />
-              <span>Services quiz</span>
-            </button>
+            {supportsServiceQuiz && (
+              <button
+                type="button"
+                className={`seg-btn ${mode === 'services' ? 'is-active' : ''}`}
+                onClick={() => onModeChange('services')}
+              >
+                <Cloud size={15} aria-hidden="true" />
+                <span>Services quiz</span>
+              </button>
+            )}
             <button
               type="button"
               className={`seg-btn ${mode === 'timed' ? 'is-active' : ''}`}

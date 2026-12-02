@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { VERIFIED_QUESTIONS } from './data/questions';
+import {
+  CERTIFICATION_PACKS,
+  DEFAULT_CERTIFICATION_ID,
+  getCertificationById,
+} from './data/certifications';
 import {
   filterQuestions,
   gradeSelection,
@@ -11,11 +15,13 @@ import {
   clearAiQuestions,
   clearApiKey,
   deleteAiQuestion,
+  loadActiveCertificationId,
   loadAiSettings,
   loadProgress,
   recordAnswer,
   recordServiceQuizAnswer,
   resetStudyProgress,
+  saveActiveCertificationId,
   saveAiSettings,
   saveProgress,
   toggleBookmark,
@@ -38,6 +44,7 @@ import { SettingsDrawer } from './components/SettingsDrawer';
 import { AiGenerateModal } from './components/AiGenerateModal';
 import { ProgressDrawer } from './components/ProgressDrawer';
 import { GlossaryDrawer } from './components/GlossaryDrawer';
+import { CertSwitcherModal } from './components/CertSwitcherModal';
 
 const DEFAULT_FILTERS: StudyFilters = {
   domain: 'all',
@@ -46,20 +53,36 @@ const DEFAULT_FILTERS: StudyFilters = {
 };
 
 export function App() {
+  const [activeCertId, setActiveCertId] = useState<string>(() => {
+    const saved = loadActiveCertificationId(DEFAULT_CERTIFICATION_ID);
+    return getCertificationById(saved).id;
+  });
+
+  const certification = useMemo(
+    () => getCertificationById(activeCertId),
+    [activeCertId],
+  );
+
   const [mode, setMode] = useState<StudyMode>('study');
   const [filters, setFilters] = useState<StudyFilters>(DEFAULT_FILTERS);
-  const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
+  const [progress, setProgress] = useState<UserProgress>(() => {
+    const initialPack = getCertificationById(
+      loadActiveCertificationId(DEFAULT_CERTIFICATION_ID),
+    );
+    return loadProgress(initialPack.id, initialPack.domains);
+  });
   const [aiSettings, setAiSettings] = useState<AiSettings>(() => loadAiSettings());
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isProgressOpen, setIsProgressOpen] = useState(false);
   const [isGenerateOpen, setIsGenerateOpen] = useState(false);
   const [isGlossaryOpen, setIsGlossaryOpen] = useState(false);
+  const [isCertSwitcherOpen, setIsCertSwitcherOpen] = useState(false);
   const [servicesInitialPool, setServicesInitialPool] = useState<'all' | 'missed'>('all');
 
   const allQuestions = useMemo(
-    () => [...progress.aiQuestions, ...VERIFIED_QUESTIONS],
-    [progress.aiQuestions],
+    () => [...progress.aiQuestions, ...certification.questions],
+    [progress.aiQuestions, certification.questions],
   );
 
   const filteredPool = useMemo(
@@ -84,12 +107,23 @@ export function App() {
   }, [allQuestions, filters.domain, progress.missedIds, progress.bookmarkedIds]);
 
   const [currentShuffled, setCurrentShuffled] = useState<ShuffledQuestion | null>(() => {
-    const initialPool = filterQuestions(
-      [...loadProgress().aiQuestions, ...VERIFIED_QUESTIONS],
-      DEFAULT_FILTERS,
-      loadProgress(),
+    const initialPack = getCertificationById(
+      loadActiveCertificationId(DEFAULT_CERTIFICATION_ID),
     );
-    const picked = pickNextQuestion(initialPool, DEFAULT_FILTERS, loadProgress());
+    const initialProgress = loadProgress(initialPack.id, initialPack.domains);
+    const initialPool = filterQuestions(
+      [...initialProgress.aiQuestions, ...initialPack.questions],
+      DEFAULT_FILTERS,
+      initialProgress,
+    );
+    const picked = pickNextQuestion(
+      initialPool,
+      DEFAULT_FILTERS,
+      initialProgress,
+      undefined,
+      Math.random,
+      initialPack.domains,
+    );
     return picked ? shuffleOptions(picked) : null;
   });
 
@@ -98,8 +132,12 @@ export function App() {
   const [isCorrect, setIsCorrect] = useState(false);
 
   useEffect(() => {
-    saveProgress(progress);
-  }, [progress]);
+    saveProgress(progress, activeCertId);
+  }, [progress, activeCertId]);
+
+  useEffect(() => {
+    saveActiveCertificationId(activeCertId);
+  }, [activeCertId]);
 
   useEffect(() => {
     saveAiSettings(aiSettings);
@@ -111,19 +149,47 @@ export function App() {
       activeFilters: StudyFilters,
       activeProgress: UserProgress,
       excludeId?: string,
+      domains = certification.domains,
     ) => {
       const picked = pickNextQuestion(
         pool,
         activeFilters,
         activeProgress,
         excludeId,
+        Math.random,
+        domains,
       );
       setCurrentShuffled(picked ? shuffleOptions(picked) : null);
       setSelectedOptionIds([]);
       setIsSubmitted(false);
       setIsCorrect(false);
     },
-    [],
+    [certification.domains],
+  );
+
+  const handleSelectCertification = useCallback(
+    (nextCertId: string) => {
+      if (nextCertId === activeCertId) return;
+      const nextPack = getCertificationById(nextCertId);
+      const nextProgress = loadProgress(nextPack.id, nextPack.domains);
+      const nextAll = [...nextProgress.aiQuestions, ...nextPack.questions];
+      const nextPool = filterQuestions(nextAll, DEFAULT_FILTERS, nextProgress);
+
+      setActiveCertId(nextPack.id);
+      setProgress(nextProgress);
+      setFilters(DEFAULT_FILTERS);
+      if (mode === 'services' && nextPack.services.length < 4) {
+        setMode('study');
+      }
+      drawQuestion(
+        nextPool,
+        DEFAULT_FILTERS,
+        nextProgress,
+        undefined,
+        nextPack.domains,
+      );
+    },
+    [activeCertId, mode, drawQuestion],
   );
 
   const handleFiltersChange = useCallback(
@@ -177,11 +243,11 @@ export function App() {
     (questionId: string) => {
       const nextProgress = deleteAiQuestion(progress, questionId);
       setProgress(nextProgress);
-      const nextAll = [...nextProgress.aiQuestions, ...VERIFIED_QUESTIONS];
+      const nextAll = [...nextProgress.aiQuestions, ...certification.questions];
       const nextPool = filterQuestions(nextAll, filters, nextProgress);
       drawQuestion(nextPool, filters, nextProgress, questionId);
     },
-    [progress, filters, drawQuestion],
+    [progress, certification.questions, filters, drawQuestion],
   );
 
   const handleGeneratedQuestions = useCallback(
@@ -206,7 +272,8 @@ export function App() {
         isSettingsOpen ||
         isProgressOpen ||
         isGenerateOpen ||
-        isGlossaryOpen
+        isGlossaryOpen ||
+        isCertSwitcherOpen
       ) {
         return;
       }
@@ -260,6 +327,7 @@ export function App() {
     isProgressOpen,
     isGenerateOpen,
     isGlossaryOpen,
+    isCertSwitcherOpen,
     isSubmitted,
     selectedOptionIds.length,
     handleToggleOption,
@@ -274,20 +342,21 @@ export function App() {
 
   const emptyMessage = useMemo(() => {
     if (filters.pool === 'missed') {
-      return 'No missed questions in this filter. Great job—switch back to All questions or Latest AWS to keep drilling.';
+      return `No missed questions in this filter. Great job: switch back to All questions or ${certification.latestFeatureLabel} to keep drilling.`;
     }
     if (filters.pool === 'bookmarked') {
       return 'No bookmarked questions yet. Press B or click the bookmark icon on any question to save it here.';
     }
     if (filters.pool === 'ai') {
-      return 'No AI-generated questions saved yet. Click Generate with AI to create fresh scenarios with your OpenAI key.';
+      return 'No AI-generated questions saved yet. Click Generate with AI to create fresh scenarios with your API key.';
     }
     return 'No questions match the current domain and pool filters.';
-  }, [filters.pool]);
+  }, [filters.pool, certification.latestFeatureLabel]);
 
   return (
     <div className="app-shell">
       <TopBar
+        certification={certification}
         mode={mode}
         onModeChange={(nextMode) => {
           if (nextMode === 'services' && mode !== 'services') {
@@ -297,6 +366,7 @@ export function App() {
         }}
         progress={progress}
         aiSettings={aiSettings}
+        onOpenCertSwitcher={() => setIsCertSwitcherOpen(true)}
         onOpenGlossary={() => setIsGlossaryOpen(true)}
         onOpenProgress={() => setIsProgressOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
@@ -306,6 +376,7 @@ export function App() {
         {mode === 'study' ? (
           <>
             <FilterBar
+              certification={certification}
               filters={filters}
               poolCounts={poolCounts}
               onChangeFilters={handleFiltersChange}
@@ -314,6 +385,7 @@ export function App() {
 
             {currentShuffled && filteredPool.length > 0 ? (
               <QuestionCard
+                certification={certification}
                 shuffled={currentShuffled}
                 selectedOptionIds={selectedOptionIds}
                 isSubmitted={isSubmitted}
@@ -353,12 +425,14 @@ export function App() {
           </>
         ) : mode === 'services' ? (
           <ServiceQuizView
+            certification={certification}
             progress={progress}
             isModalOpen={
               isSettingsOpen ||
               isProgressOpen ||
               isGenerateOpen ||
-              isGlossaryOpen
+              isGlossaryOpen ||
+              isCertSwitcherOpen
             }
             initialPool={servicesInitialPool}
             onRecordAnswer={(serviceName, correct) =>
@@ -369,6 +443,7 @@ export function App() {
           />
         ) : (
           <TimedSetView
+            certification={certification}
             allQuestions={allQuestions}
             filters={filters}
             progress={progress}
@@ -396,6 +471,7 @@ export function App() {
 
       <AiGenerateModal
         isOpen={isGenerateOpen}
+        certification={certification}
         settings={aiSettings}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onGenerated={handleGeneratedQuestions}
@@ -404,6 +480,7 @@ export function App() {
 
       <ProgressDrawer
         isOpen={isProgressOpen}
+        certification={certification}
         progress={progress}
         onDrillDomain={(domain: DomainId) => {
           setMode('study');
@@ -418,10 +495,10 @@ export function App() {
           setMode('services');
         }}
         onResetProgress={() => {
-          const next = resetStudyProgress(progress);
+          const next = resetStudyProgress(progress, certification.domains);
           setProgress(next);
           const nextPool = filterQuestions(
-            [...next.aiQuestions, ...VERIFIED_QUESTIONS],
+            [...next.aiQuestions, ...certification.questions],
             DEFAULT_FILTERS,
             next,
           );
@@ -431,7 +508,7 @@ export function App() {
         onClearAiBank={() => {
           const next = clearAiQuestions(progress);
           setProgress(next);
-          const nextAll = [...VERIFIED_QUESTIONS];
+          const nextAll = [...certification.questions];
           const nextFilters =
             filters.pool === 'ai' ? { ...filters, pool: 'all' as const } : filters;
           setFilters(nextFilters);
@@ -446,11 +523,21 @@ export function App() {
 
       <GlossaryDrawer
         isOpen={isGlossaryOpen}
+        certification={certification}
         currentQuestion={
           mode === 'study' ? (currentShuffled?.question ?? null) : null
         }
         isSubmitted={isSubmitted}
         onClose={() => setIsGlossaryOpen(false)}
+      />
+
+      <CertSwitcherModal
+        isOpen={isCertSwitcherOpen}
+        certifications={CERTIFICATION_PACKS}
+        activeCertId={certification.id}
+        activeProgress={progress}
+        onSelectCert={handleSelectCertification}
+        onClose={() => setIsCertSwitcherOpen(false)}
       />
     </div>
   );

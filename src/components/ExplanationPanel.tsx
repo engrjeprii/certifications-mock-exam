@@ -5,15 +5,18 @@ import {
   extractServicesForQuestion,
   resolveHintsForQuestionServices,
 } from '../data/awsServices';
+import type { CertificationPack } from '../types/certification';
 import type { ShuffledQuestion } from '../types/question';
 
 interface ExplanationPanelProps {
+  certification: CertificationPack;
   shuffled: ShuffledQuestion;
   selectedOptionIds: string[];
   isCorrect: boolean;
 }
 
 export function ExplanationPanel({
+  certification,
   shuffled,
   selectedOptionIds,
   isCorrect,
@@ -23,18 +26,25 @@ export function ExplanationPanel({
   const selectedSet = new Set(selectedOptionIds);
 
   const acronymsUsed = useMemo(
-    () => extractAcronymsForQuestion(question, true),
-    [question],
+    () => extractAcronymsForQuestion(question, true, certification.acronyms),
+    [question, certification.acronyms],
   );
 
   const serviceBreakdown = useMemo(() => {
-    const resolved = resolveHintsForQuestionServices(question.awsServices);
+    const resolved = resolveHintsForQuestionServices(
+      question.awsServices,
+      certification.services,
+    );
     if (resolved.matched.length > 0) return resolved;
     return {
-      matched: extractServicesForQuestion(question, true).slice(0, 4),
+      matched: extractServicesForQuestion(
+        question,
+        true,
+        certification.services,
+      ).slice(0, 4),
       unmatchedLabels: resolved.unmatchedLabels,
     };
-  }, [question]);
+  }, [question, certification.services]);
 
   const correctLetters = shuffledOptions
     .filter((o) => correctSet.has(o.id))

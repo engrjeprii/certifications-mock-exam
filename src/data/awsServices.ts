@@ -1344,10 +1344,13 @@ function matchesTerm(text: string, term: string): boolean {
   return pattern.test(text);
 }
 
-export function extractServicesFromText(text: string): AwsServiceHint[] {
+export function extractServicesFromText(
+  text: string,
+  catalog: AwsServiceHint[] = AWS_SERVICES,
+): AwsServiceHint[] {
   if (!text) return [];
   const matches: AwsServiceHint[] = [];
-  for (const entry of AWS_SERVICES) {
+  for (const entry of catalog) {
     const terms = [entry.name, ...(entry.aliases ?? [])];
     if (terms.some((term) => matchesTerm(text, term))) {
       matches.push(entry);
@@ -1359,6 +1362,7 @@ export function extractServicesFromText(text: string): AwsServiceHint[] {
 export function extractServicesForQuestion(
   question: Question,
   includeExplanation: boolean,
+  catalog: AwsServiceHint[] = AWS_SERVICES,
 ): AwsServiceHint[] {
   const parts: string[] = [
     question.scenario,
@@ -1375,14 +1379,17 @@ export function extractServicesForQuestion(
     );
   }
 
-  return extractServicesFromText(parts.join(' '));
+  return extractServicesFromText(parts.join(' '), catalog);
 }
 
-export function resolveHintsForQuestionServices(serviceLabels: string[]): {
+export function resolveHintsForQuestionServices(
+  serviceLabels: string[],
+  catalog: AwsServiceHint[] = AWS_SERVICES,
+): {
   matched: AwsServiceHint[];
   unmatchedLabels: string[];
 } {
-  const rankedPairs = AWS_SERVICES.flatMap((entry) =>
+  const rankedPairs = catalog.flatMap((entry) =>
     [entry.name, ...(entry.aliases ?? [])].map((term) => ({
       entry,
       term,

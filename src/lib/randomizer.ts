@@ -1,6 +1,7 @@
-import { DOMAINS, DOMAIN_BY_ID } from '../data/domains';
+import { DOMAINS } from '../data/domains';
 import type {
   DomainId,
+  DomainMeta,
   OptionLabel,
   Question,
   ShuffledOption,
@@ -84,9 +85,10 @@ function getDomainWeight(
   domainId: DomainId,
   filters: StudyFilters,
   progress: UserProgress,
+  domains: DomainMeta[],
 ): number {
   if (filters.strategy === 'exam-weighted') {
-    return DOMAIN_BY_ID[domainId].examWeight;
+    return domains.find((d) => d.id === domainId)?.examWeight ?? 0.25;
   }
   const stats = progress.domainStats[domainId];
   if (!stats || stats.attempted === 0) {
@@ -102,6 +104,7 @@ function pickWeightedCandidate(
   filters: StudyFilters,
   progress: UserProgress,
   rng: () => number,
+  domains: DomainMeta[],
 ): Question | null {
   if (candidates.length === 0) return null;
 
@@ -117,13 +120,13 @@ function pickWeightedCandidate(
     byDomain.set(q.domain, list);
   }
 
-  const availableDomains = DOMAINS.filter(
+  const availableDomains = domains.filter(
     (d) => (byDomain.get(d.id)?.length ?? 0) > 0,
   );
   if (availableDomains.length === 0) return null;
 
   const weights = availableDomains.map((d) =>
-    getDomainWeight(d.id, filters, progress),
+    getDomainWeight(d.id, filters, progress, domains),
   );
   const totalWeight = weights.reduce((sum, w) => sum + w, 0);
   let target = rng() * totalWeight;
@@ -148,6 +151,7 @@ export function pickNextQuestion(
   progress: UserProgress,
   excludeId?: string,
   rng: () => number = Math.random,
+  domains: DomainMeta[] = DOMAINS,
 ): Question | null {
   if (pool.length === 0) return null;
   if (pool.length === 1) return pool[0];
@@ -157,7 +161,7 @@ export function pickNextQuestion(
   const unseenCandidates = nonExcluded.filter((q) => !seenSet.has(q.id));
 
   const candidates = unseenCandidates.length > 0 ? unseenCandidates : nonExcluded;
-  return pickWeightedCandidate(candidates, filters, progress, rng);
+  return pickWeightedCandidate(candidates, filters, progress, rng, domains);
 }
 
 export function buildTimedSet(
@@ -167,6 +171,7 @@ export function buildTimedSet(
   useActiveFilters: boolean,
   progress: UserProgress,
   rng: () => number = Math.random,
+  domains: DomainMeta[] = DOMAINS,
 ): Question[] {
   const effectiveFilters: StudyFilters = useActiveFilters
     ? filters
@@ -177,7 +182,13 @@ export function buildTimedSet(
   const selected: Question[] = [];
 
   while (selected.length < count && remaining.length > 0) {
-    const picked = pickWeightedCandidate(remaining, effectiveFilters, progress, rng);
+    const picked = pickWeightedCandidate(
+      remaining,
+      effectiveFilters,
+      progress,
+      rng,
+      domains,
+    );
     if (!picked) break;
     selected.push(picked);
     const idx = remaining.findIndex((q) => q.id === picked.id);

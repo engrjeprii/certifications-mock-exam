@@ -8,8 +8,9 @@ import {
   RotateCcw,
   X,
 } from 'lucide-react';
-import { DOMAINS, DOMAIN_BY_ID } from '../data/domains';
+import { getDomainMap } from '../data/certifications';
 import { buildTimedSet, gradeSelection, shuffleOptions } from '../lib/randomizer';
+import type { CertificationPack } from '../types/certification';
 import type {
   DomainId,
   Question,
@@ -20,6 +21,7 @@ import type {
 import { ExplanationPanel } from './ExplanationPanel';
 
 interface TimedSetViewProps {
+  certification: CertificationPack;
   allQuestions: Question[];
   filters: StudyFilters;
   progress: UserProgress;
@@ -37,12 +39,17 @@ function formatClock(totalSeconds: number): string {
 }
 
 export function TimedSetView({
+  certification,
   allQuestions,
   filters,
   progress,
   onRecordSetAnswers,
   onExitToStudy,
 }: TimedSetViewProps) {
+  const domainMap = useMemo(
+    () => getDomainMap(certification.domains),
+    [certification.domains],
+  );
   const [phase, setPhase] = useState<TimedPhase>('setup');
   const [questionCount, setQuestionCount] = useState<10 | 20>(10);
   const [useActiveFilters, setUseActiveFilters] = useState(false);
@@ -75,6 +82,8 @@ export function TimedSetView({
       filters,
       useActiveFilters,
       progress,
+      Math.random,
+      certification.domains,
     );
     if (picked.length === 0) {
       setSetupError('No questions match your current active filter. Switch off active filters or adjust your filter pool.');
@@ -86,7 +95,7 @@ export function TimedSetView({
     setAnswers({});
     setFlagged({});
     setShowMissedOnly(false);
-    setSecondsLeft(picked.length * 120);
+    setSecondsLeft(picked.length * certification.examMinutesPerQuestion * 60);
     setPhase('active');
   }
 
@@ -129,12 +138,14 @@ export function TimedSetView({
       <section className="panel" aria-label="Timed set setup">
         <div className="panel-header">
           <h2 className="section-heading">Timed practice set</h2>
-          <span className="chip">2 min per question pacing</span>
+          <span className="chip">
+            {certification.examMinutesPerQuestion} min per question pacing
+          </span>
         </div>
 
         <div className="timed-setup">
           <p className="explanation-prose">
-            Simulate SAA-C03 time pressure without sitting for a 130-minute exam. Explanations stay hidden until you submit the set.
+            Simulate {certification.code} exam pacing. Explanations stay hidden until you submit the set.
           </p>
 
           <div className="field">
@@ -147,7 +158,9 @@ export function TimedSetView({
               >
                 <span className="measured">10</span>
                 <span>questions</span>
-                <span className="pill-count">20m</span>
+                <span className="pill-count">
+                  {10 * certification.examMinutesPerQuestion}m
+                </span>
               </button>
               <button
                 type="button"
@@ -156,7 +169,9 @@ export function TimedSetView({
               >
                 <span className="measured">20</span>
                 <span>questions</span>
-                <span className="pill-count">40m</span>
+                <span className="pill-count">
+                  {20 * certification.examMinutesPerQuestion}m
+                </span>
               </button>
             </div>
           </div>
@@ -192,7 +207,7 @@ export function TimedSetView({
     const current = items[currentIndex];
     const selected = answers[current.question.id] ?? [];
     const selectedSet = new Set(selected);
-    const domainMeta = DOMAIN_BY_ID[current.question.domain];
+    const domainMeta = domainMap[current.question.domain];
     const isFlagged = Boolean(flagged[current.question.id]);
     const answeredCount = items.filter(
       (it) => (answers[it.question.id]?.length ?? 0) === it.question.selectCount,
@@ -209,7 +224,7 @@ export function TimedSetView({
               </span>
             </span>
             <span className="chip">
-              Domain {domainMeta.id}: {domainMeta.shortName}
+              Domain {current.question.domain}: {domainMeta?.shortName ?? 'General'}
             </span>
             <span className="chip">
               {current.question.selectCount === 2 ? 'Choose TWO' : 'Choose ONE'}
@@ -330,9 +345,9 @@ export function TimedSetView({
 
   const totalCorrect = reviewRows.filter((r) => r.isCorrect).length;
   const pct = items.length > 0 ? Math.round((totalCorrect / items.length) * 100) : 0;
-  const passed = pct >= 72;
+  const passed = pct >= certification.passingScorePct;
 
-  const domainBreakdown = DOMAINS.map((d) => {
+  const domainBreakdown = certification.domains.map((d) => {
     const rows = reviewRows.filter((r) => r.item.question.domain === (d.id as DomainId));
     const right = rows.filter((r) => r.isCorrect).length;
     return {
@@ -354,7 +369,8 @@ export function TimedSetView({
           <div>
             <h2 className="section-heading">Timed set summary</h2>
             <p className="explanation-prose">
-              Passing benchmark for SAA-C03 is 72% (720/1000 scaled).
+              Passing benchmark for {certification.code} is{' '}
+              {certification.passingScoreLabel}.
             </p>
           </div>
           <div className="filter-group">
@@ -431,7 +447,8 @@ export function TimedSetView({
           <div className="panel-header">
             <div className="meta-chips">
               <span className="chip">
-                Domain {item.question.domain}: {DOMAIN_BY_ID[item.question.domain].shortName}
+                Domain {item.question.domain}:{' '}
+                {domainMap[item.question.domain]?.shortName ?? 'General'}
               </span>
               <span className={`chip ${isCorrect ? 'chip--ok' : 'chip--bad'}`}>
                 {isCorrect ? (
@@ -450,6 +467,7 @@ export function TimedSetView({
             <p className="scenario-text">{item.question.scenario}</p>
           </div>
           <ExplanationPanel
+            certification={certification}
             shuffled={item}
             selectedOptionIds={picked}
             isCorrect={isCorrect}

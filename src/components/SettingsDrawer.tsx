@@ -81,7 +81,7 @@ export function SettingsDrawer({
 
         <div className="drawer-body">
           <div className="notice-box">
-            Bring your own API key to generate unlimited custom SAA-C03 questions on demand. Keys stay strictly in your browser localStorage and are sent only to your chosen provider.
+            Bring your own API key to generate unlimited custom practice questions on demand. Keys stay strictly in your browser localStorage and are sent only to your chosen provider.
           </div>
 
           <div className="field">

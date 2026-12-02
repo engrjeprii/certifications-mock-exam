@@ -11,11 +11,13 @@ import {
 } from 'lucide-react';
 import { extractAcronymsForQuestion } from '../data/acronyms';
 import { extractServicesForQuestion } from '../data/awsServices';
-import { DOMAIN_BY_ID } from '../data/domains';
+import { getDomainMap } from '../data/certifications';
+import type { CertificationPack } from '../types/certification';
 import type { ShuffledQuestion } from '../types/question';
 import { ExplanationPanel } from './ExplanationPanel';
 
 interface QuestionCardProps {
+  certification: CertificationPack;
   shuffled: ShuffledQuestion;
   selectedOptionIds: string[];
   isSubmitted: boolean;
@@ -30,6 +32,7 @@ interface QuestionCardProps {
 }
 
 export function QuestionCard({
+  certification,
   shuffled,
   selectedOptionIds,
   isSubmitted,
@@ -43,7 +46,11 @@ export function QuestionCard({
   onDeleteAiQuestion,
 }: QuestionCardProps) {
   const { question, shuffledOptions } = shuffled;
-  const domainMeta = DOMAIN_BY_ID[question.domain];
+  const domainMap = useMemo(
+    () => getDomainMap(certification.domains),
+    [certification.domains],
+  );
+  const domainMeta = domainMap[question.domain];
   const selectedSet = new Set(selectedOptionIds);
   const correctSet = new Set(question.correctOptionIds);
   const canCheck = selectedOptionIds.length === question.selectCount;
@@ -57,13 +64,13 @@ export function QuestionCard({
   }, [question.id]);
 
   const promptAcronyms = useMemo(
-    () => extractAcronymsForQuestion(question, false),
-    [question],
+    () => extractAcronymsForQuestion(question, false, certification.acronyms),
+    [question, certification.acronyms],
   );
 
   const promptServices = useMemo(
-    () => extractServicesForQuestion(question, false),
-    [question],
+    () => extractServicesForQuestion(question, false, certification.services),
+    [question, certification.services],
   );
 
   return (
@@ -71,13 +78,15 @@ export function QuestionCard({
       <div className="panel-header">
         <div className="meta-chips">
           <span className="chip">
-            Domain {domainMeta.id}: {domainMeta.shortName}
+            Domain {question.domain}: {domainMeta?.shortName ?? 'General'}
           </span>
           <span className="chip">
             {question.selectCount === 2 ? 'Choose TWO' : 'Choose ONE'}
           </span>
           {question.isLatestAws && (
-            <span className="chip chip--cool">Latest AWS</span>
+            <span className="chip chip--cool">
+              {certification.latestFeatureLabel}
+            </span>
           )}
           <span
             className={`chip ${question.source === 'ai' ? 'chip--accent' : ''}`}
@@ -279,6 +288,7 @@ export function QuestionCard({
 
       {isSubmitted && (
         <ExplanationPanel
+          certification={certification}
           shuffled={shuffled}
           selectedOptionIds={selectedOptionIds}
           isCorrect={isCorrect}

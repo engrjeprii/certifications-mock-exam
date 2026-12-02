@@ -1,4 +1,4 @@
-export type DomainId = 1 | 2 | 3 | 4;
+export type DomainId = number;
 
 export interface DomainMeta {
   id: DomainId;
@@ -72,7 +72,7 @@ export interface ServiceQuizStats {
 }
 
 export interface UserProgress {
-  domainStats: Record<DomainId, DomainStats>;
+  domainStats: Record<number, DomainStats>;
   totalAttempted: number;
   totalCorrect: number;
   missedIds: string[];

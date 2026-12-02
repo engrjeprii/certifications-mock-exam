@@ -1,4 +1,6 @@
-import { DOMAIN_BY_ID } from '../data/domains';
+import { getDomainMap } from '../data/certifications';
+import { AWS_SAA_C03_PACK } from '../data/certifications/awsSaaC03';
+import type { CertificationPack } from '../types/certification';
 import type { AiSettings, DomainId, Question } from '../types/question';
 
 export const OPENAI_MODELS = ['gpt-4o-mini', 'gpt-4.1-mini', 'gpt-4.1'] as const;
@@ -27,11 +29,10 @@ export function parseJsonPayload(rawText: string): unknown {
   }
 }
 
-function isDomainId(value: unknown): value is DomainId {
-  return value === 1 || value === 2 || value === 3 || value === 4;
-}
-
-export function validateGeneratedQuestions(raw: unknown): Question[] {
+export function validateGeneratedQuestions(
+  raw: unknown,
+  validDomainIds: number[] = [1, 2, 3, 4],
+): Question[] {
   if (!raw || typeof raw !== 'object') {
     throw new Error('AI response is missing the top-level JSON object.');
   }
@@ -53,7 +54,7 @@ export function validateGeneratedQuestions(raw: unknown): Question[] {
       throw new Error(`Generated question #${idx + 1} is not an object.`);
     }
     const q = item as Record<string, unknown>;
-    if (!isDomainId(q.domain)) {
+    if (typeof q.domain !== 'number' || !validDomainIds.includes(q.domain)) {
       throw new Error(`Generated question #${idx + 1} has an invalid domain.`);
     }
     const selectCount = q.selectCount === 2 ? 2 : 1;
@@ -140,34 +141,44 @@ export function validateGeneratedQuestions(raw: unknown): Question[] {
   });
 }
 
-function buildSystemPrompt(): string {
+function buildSystemPrompt(certification: CertificationPack): string {
+  const domainIdsSchema = certification.domains.map((d) => d.id).join('|');
   return [
-    'You are an AWS Certified Solutions Architect – Associate (SAA-C03) exam author.',
-    'Generate realistic scenario-based practice questions grounded in current AWS best practices and latest 2024-2026 AWS services (such as Amazon S3 Tables, S3 Vectors, S3 Express One Zone, Aurora DSQL, Aurora Serverless v2 scale-to-zero, EKS Auto Mode, Lambda Managed Instances, Lambda Durable Functions, Lambda SnapStart, Bedrock Guardrails/Knowledge Bases/AgentCore, CloudFront VPC Origins & OAC, DynamoDB MRSC & Warm Throughput, VPC Lattice, EventBridge Pipes, ElastiCache for Valkey, Organizations RCPs).',
-    'Never recommend deprecated CloudFront Origin Access Identity (OAI); always use OAC or VPC Origins.',
+    `You are an ${certification.aiPromptContext.roleDescription}.`,
+    `Generate realistic scenario-based practice questions grounded in current ${certification.vendor} best practices and ${certification.aiPromptContext.latestHighlights}.`,
+    certification.aiPromptContext.deprecatedRules,
     'Option balance rules (critical to avoid giveaways):',
-    '- Make all 4 or 5 options use parallel phrasing and roughly equal length (~12-20 words each). Never make the correct option noticeably longer than distractors.',
-    '- State concrete AWS configuration actions only inside options[].text; never include inline explanations, justifications, or benefit clauses ("so that...", "which eliminates...", "reducing cost by...") in any option text. Put all reasoning in explanation.',
-    '- Make every distractor a plausible, realistic AWS architecture that fails on a specific constraint in the scenario rather than an obviously absurd anti-pattern.',
+    `- Make all 4 or 5 options use parallel phrasing and roughly equal length (~12-20 words each). Never make the correct option noticeably longer than distractors.`,
+    '- State concrete configuration actions only inside options[].text; never include inline explanations, justifications, or benefit clauses ("so that...", "which eliminates...", "reducing cost by...") in any option text. Put all reasoning in explanation.',
+    `- Make every distractor a plausible, realistic ${certification.vendor} architecture that fails on a specific constraint in the scenario rather than an obviously absurd anti-pattern.`,
     'Return strictly valid JSON matching this schema with a top-level "questions" array:',
-    '{"questions":[{"domain":1|2|3|4,"selectCount":1|2,"isLatestAws":boolean,"awsServices":["..."],"scenario":"...","options":[{"id":"a","text":"..."},{"id":"b","text":"..."},{"id":"c","text":"..."},{"id":"d","text":"..."}],"correctOptionIds":["a"],"explanation":{"whyCorrect":"...","optionBreakdown":{"a":"...","b":"...","c":"...","d":"..."},"examClues":["...","..."],"serviceTakeaway":"..."}}]}',
+    `{"questions":[{"domain":${domainIdsSchema},"selectCount":1|2,"isLatestAws":boolean,"awsServices":["..."],"scenario":"...","options":[{"id":"a","text":"..."},{"id":"b","text":"..."},{"id":"c","text":"..."},{"id":"d","text":"..."}],"correctOptionIds":["a"],"explanation":{"whyCorrect":"...","optionBreakdown":{"a":"...","b":"...","c":"...","d":"..."},"examClues":["...","..."],"serviceTakeaway":"..."}}]}`,
     'For selectCount=2 provide 5 options (a-e) and 2 correctOptionIds. Every option id must have a specific explanation in optionBreakdown.',
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
-function buildUserPrompt(req: AiGenerationRequest): string {
+function buildUserPrompt(
+  req: AiGenerationRequest,
+  certification: CertificationPack,
+): string {
+  const domainMap = getDomainMap(certification.domains);
+  const weightSummary = certification.domains
+    .map((d) => `${d.id}: ${d.shortName} ${Math.round(d.examWeight * 100)}%`)
+    .join(', ');
   const domainLine =
     req.domain === 'all'
-      ? 'Distribute across SAA-C03 domains (1: Secure 30%, 2: Resilient 26%, 3: High-Performing 24%, 4: Cost-Optimized 20%).'
-      : `Focus strictly on Domain ${req.domain} (${DOMAIN_BY_ID[req.domain].fullName}).`;
+      ? `Distribute across ${certification.code} domains (${weightSummary}).`
+      : `Focus strictly on Domain ${req.domain} (${domainMap[req.domain]?.fullName ?? ''}).`;
   const topicLine = req.topic.trim()
-    ? `Center the scenario(s) on this AWS service or topic: ${req.topic.trim()}.`
-    : 'Cover high-yield SAA-C03 architectural tradeoffs.';
+    ? `Center the scenario(s) on this service or topic: ${req.topic.trim()}.`
+    : `Cover high-yield ${certification.code} architectural tradeoffs.`;
   const latestLine = req.latestOnly
-    ? 'Strongly prioritize modern 2024-2026 AWS services and capabilities and set isLatestAws: true.'
-    : 'Mix core SAA-C03 services and recent AWS launches naturally.';
+    ? `Strongly prioritize ${certification.aiPromptContext.latestHighlights} and set isLatestAws: true.`
+    : `Mix core ${certification.code} topics and recent ${certification.vendor} releases naturally.`;
 
-  return `Generate ${req.count} SAA-C03 mock exam question(s).\n${domainLine}\n${topicLine}\n${latestLine}`;
+  return `Generate ${req.count} ${certification.code} mock exam question(s).\n${domainLine}\n${topicLine}\n${latestLine}`;
 }
 
 function mapHttpError(status: number, body: string): Error {
@@ -287,14 +298,15 @@ function resolveOpenAiUrl(settings: AiSettings): string {
 export async function generateQuestionsWithAi(
   settings: AiSettings,
   request: AiGenerationRequest,
+  certification: CertificationPack = AWS_SAA_C03_PACK,
 ): Promise<Question[]> {
   const apiKey = settings.apiKey.trim();
   if (!apiKey) {
     throw new Error('Add your API key in AI Settings first.');
   }
   const model = settings.model.trim() || (settings.provider === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini');
-  const systemPrompt = buildSystemPrompt();
-  const userPrompt = buildUserPrompt(request);
+  const systemPrompt = buildSystemPrompt(certification);
+  const userPrompt = buildUserPrompt(request, certification);
 
   const rawText =
     settings.provider === 'gemini'
@@ -312,7 +324,10 @@ export async function generateQuestionsWithAi(
         );
 
   const parsed = parseJsonPayload(rawText);
-  return validateGeneratedQuestions(parsed);
+  return validateGeneratedQuestions(
+    parsed,
+    certification.domains.map((d) => d.id),
+  );
 }
 
 export async function testAiConnection(

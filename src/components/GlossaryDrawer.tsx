@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, Cloud, Search, X } from 'lucide-react';
-import { ACRONYMS, extractAcronymsForQuestion } from '../data/acronyms';
-import { AWS_SERVICES, extractServicesForQuestion } from '../data/awsServices';
+import { extractAcronymsForQuestion } from '../data/acronyms';
+import { extractServicesForQuestion } from '../data/awsServices';
+import type { CertificationPack } from '../types/certification';
 import type { Question } from '../types/question';
 
 interface GlossaryDrawerProps {
   isOpen: boolean;
+  certification: CertificationPack;
   currentQuestion: Question | null;
   isSubmitted: boolean;
   onClose: () => void;
@@ -13,6 +15,7 @@ interface GlossaryDrawerProps {
 
 export function GlossaryDrawer({
   isOpen,
+  certification,
   currentQuestion,
   isSubmitted,
   onClose,
@@ -21,22 +24,35 @@ export function GlossaryDrawer({
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState<'all' | 'current'>('all');
 
+  const hasServices = certification.services.length > 0;
+  const activeTab = tab === 'services' && hasServices ? 'services' : 'acronyms';
+
   const currentQuestionAcronyms = useMemo(() => {
     if (!currentQuestion) return [];
-    return extractAcronymsForQuestion(currentQuestion, isSubmitted);
-  }, [currentQuestion, isSubmitted]);
+    return extractAcronymsForQuestion(
+      currentQuestion,
+      isSubmitted,
+      certification.acronyms,
+    );
+  }, [currentQuestion, isSubmitted, certification.acronyms]);
 
   const currentQuestionServices = useMemo(() => {
     if (!currentQuestion) return [];
-    return extractServicesForQuestion(currentQuestion, isSubmitted);
-  }, [currentQuestion, isSubmitted]);
+    return extractServicesForQuestion(
+      currentQuestion,
+      isSubmitted,
+      certification.services,
+    );
+  }, [currentQuestion, isSubmitted, certification.services]);
 
   const effectiveScope =
     scope === 'current' && currentQuestion ? 'current' : 'all';
 
   const filteredAcronyms = useMemo(() => {
     const base =
-      effectiveScope === 'current' ? currentQuestionAcronyms : ACRONYMS;
+      effectiveScope === 'current'
+        ? currentQuestionAcronyms
+        : certification.acronyms;
     const trimmed = query.trim().toLowerCase();
     if (!trimmed) return base;
     return base.filter(
@@ -46,11 +62,18 @@ export function GlossaryDrawer({
         entry.category.toLowerCase().includes(trimmed) ||
         (entry.note?.toLowerCase().includes(trimmed) ?? false),
     );
-  }, [effectiveScope, currentQuestionAcronyms, query]);
+  }, [
+    effectiveScope,
+    currentQuestionAcronyms,
+    certification.acronyms,
+    query,
+  ]);
 
   const filteredServices = useMemo(() => {
     const base =
-      effectiveScope === 'current' ? currentQuestionServices : AWS_SERVICES;
+      effectiveScope === 'current'
+        ? currentQuestionServices
+        : certification.services;
     const trimmed = query.trim().toLowerCase();
     if (!trimmed) return base;
     return base.filter(
@@ -61,18 +84,27 @@ export function GlossaryDrawer({
         svc.bestFor.toLowerCase().includes(trimmed) ||
         (svc.aliases?.some((a) => a.toLowerCase().includes(trimmed)) ?? false),
     );
-  }, [effectiveScope, currentQuestionServices, query]);
+  }, [
+    effectiveScope,
+    currentQuestionServices,
+    certification.services,
+    query,
+  ]);
 
   if (!isOpen) return null;
 
   const totalCount =
-    tab === 'acronyms' ? ACRONYMS.length : AWS_SERVICES.length;
+    activeTab === 'acronyms'
+      ? certification.acronyms.length
+      : certification.services.length;
   const currentCount =
-    tab === 'acronyms'
+    activeTab === 'acronyms'
       ? currentQuestionAcronyms.length
       : currentQuestionServices.length;
   const shownCount =
-    tab === 'acronyms' ? filteredAcronyms.length : filteredServices.length;
+    activeTab === 'acronyms'
+      ? filteredAcronyms.length
+      : filteredServices.length;
 
   return (
     <div
@@ -98,32 +130,38 @@ export function GlossaryDrawer({
         </div>
 
         <div className="drawer-body">
-          <div className="segmented" role="tablist" aria-label="Glossary section">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'acronyms'}
-              className={`seg-btn ${tab === 'acronyms' ? 'is-active' : ''}`}
-              onClick={() => setTab('acronyms')}
+          {hasServices && (
+            <div
+              className="segmented"
+              role="tablist"
+              aria-label="Glossary section"
             >
-              <BookOpen size={14} aria-hidden="true" />
-              <span>Acronyms</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'services'}
-              className={`seg-btn ${tab === 'services' ? 'is-active' : ''}`}
-              onClick={() => setTab('services')}
-            >
-              <Cloud size={14} aria-hidden="true" />
-              <span>AWS Services</span>
-            </button>
-          </div>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'acronyms'}
+                className={`seg-btn ${activeTab === 'acronyms' ? 'is-active' : ''}`}
+                onClick={() => setTab('acronyms')}
+              >
+                <BookOpen size={14} aria-hidden="true" />
+                <span>Acronyms</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'services'}
+                className={`seg-btn ${activeTab === 'services' ? 'is-active' : ''}`}
+                onClick={() => setTab('services')}
+              >
+                <Cloud size={14} aria-hidden="true" />
+                <span>{certification.vendor} Services</span>
+              </button>
+            </div>
+          )}
 
           <div className="field">
             <label className="control-label" htmlFor="glossary-search">
-              {tab === 'acronyms'
+              {activeTab === 'acronyms'
                 ? 'Search acronym or meaning'
                 : 'Search service or use case'}
             </label>
@@ -134,9 +172,9 @@ export function GlossaryDrawer({
                 type="search"
                 className="text-input"
                 placeholder={
-                  tab === 'acronyms'
-                    ? 'Search OAC, DSQL, MRSC, VPC...'
-                    : 'Search Aurora DSQL, S3 Tables, caching, DR...'
+                  activeTab === 'acronyms'
+                    ? 'Search acronyms and meanings...'
+                    : 'Search services, categories, or use cases...'
                 }
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -150,7 +188,9 @@ export function GlossaryDrawer({
               className={`pill-btn ${effectiveScope === 'all' ? 'is-active' : ''}`}
               onClick={() => setScope('all')}
             >
-              <span>{tab === 'acronyms' ? 'All acronyms' : 'All services'}</span>
+              <span>
+                {activeTab === 'acronyms' ? 'All acronyms' : 'All services'}
+              </span>
               <span className="pill-count">{totalCount}</span>
             </button>
             {currentQuestion && (
@@ -172,7 +212,7 @@ export function GlossaryDrawer({
               No matching entries found. Clear the search box to browse all{' '}
               {totalCount} items.
             </div>
-          ) : tab === 'acronyms' ? (
+          ) : activeTab === 'acronyms' ? (
             <div className="glossary-list">
               {filteredAcronyms.map((entry) => (
                 <div key={entry.acronym} className="acronym-item">
@@ -193,7 +233,9 @@ export function GlossaryDrawer({
                     <strong className="acronym-term">{svc.name}</strong>
                     <div className="filter-group">
                       {svc.isLatest && (
-                        <span className="chip chip--cool">Latest AWS</span>
+                        <span className="chip chip--cool">
+                          {certification.latestFeatureLabel}
+                        </span>
                       )}
                       <span className="chip">{svc.category}</span>
                     </div>

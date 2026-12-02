@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { BarChart3, RotateCcw, Trash2, X } from 'lucide-react';
-import { DOMAINS } from '../data/domains';
+import type { CertificationPack } from '../types/certification';
 import type { DomainId, UserProgress } from '../types/question';
 
 interface ProgressDrawerProps {
   isOpen: boolean;
+  certification: CertificationPack;
   progress: UserProgress;
   onDrillDomain: (domain: DomainId) => void;
   onDrillMissedServices: () => void;
@@ -15,6 +16,7 @@ interface ProgressDrawerProps {
 
 export function ProgressDrawer({
   isOpen,
+  certification,
   progress,
   onDrillDomain,
   onDrillMissedServices,
@@ -75,12 +77,15 @@ export function ProgressDrawer({
                 </tr>
               </thead>
               <tbody>
-                {DOMAINS.map((d) => {
-                  const st = progress.domainStats[d.id];
+                {certification.domains.map((d) => {
+                  const st = progress.domainStats[d.id] ?? {
+                    attempted: 0,
+                    correct: 0,
+                  };
                   const pct =
                     st.attempted > 0
                       ? `${Math.round((st.correct / st.attempted) * 100)}%`
-                      : '—';
+                      : '0%';
                   return (
                     <tr key={d.id}>
                       <td>

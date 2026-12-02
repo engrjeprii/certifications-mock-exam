@@ -1,5 +1,5 @@
 import { Sparkles } from 'lucide-react';
-import { DOMAINS } from '../data/domains';
+import type { CertificationPack } from '../types/certification';
 import type {
   DomainId,
   FilterPool,
@@ -16,26 +16,28 @@ interface PoolCounts {
 }
 
 interface FilterBarProps {
+  certification: CertificationPack;
   filters: StudyFilters;
   poolCounts: PoolCounts;
   onChangeFilters: (next: StudyFilters) => void;
   onOpenAiGenerate: () => void;
 }
 
-const POOL_OPTIONS: Array<{ id: FilterPool; label: string }> = [
-  { id: 'all', label: 'All questions' },
-  { id: 'latest', label: 'Latest AWS' },
-  { id: 'missed', label: 'Missed' },
-  { id: 'bookmarked', label: 'Bookmarked' },
-  { id: 'ai', label: 'AI bank' },
-];
-
 export function FilterBar({
+  certification,
   filters,
   poolCounts,
   onChangeFilters,
   onOpenAiGenerate,
 }: FilterBarProps) {
+  const poolOptions: Array<{ id: FilterPool; label: string }> = [
+    { id: 'all', label: 'All questions' },
+    { id: 'latest', label: certification.latestFeatureLabel },
+    { id: 'missed', label: 'Missed' },
+    { id: 'bookmarked', label: 'Bookmarked' },
+    { id: 'ai', label: 'AI bank' },
+  ];
+
   return (
     <section className="filter-panel" aria-label="Question filters">
       <div className="filter-row">
@@ -55,7 +57,7 @@ export function FilterBar({
             }}
           >
             <option value="all">All domains (exam-weighted)</option>
-            {DOMAINS.map((d) => (
+            {certification.domains.map((d) => (
               <option key={d.id} value={String(d.id)}>
                 Domain {d.id}: {d.shortName} ({Math.round(d.examWeight * 100)}%)
               </option>
@@ -92,7 +94,7 @@ export function FilterBar({
       </div>
 
       <div className="pool-pills" role="group" aria-label="Question pool">
-        {POOL_OPTIONS.map((item) => (
+        {poolOptions.map((item) => (
           <button
             key={item.id}
             type="button"

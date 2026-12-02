@@ -1,28 +1,21 @@
 import { useState } from 'react';
 import { Sparkles, X } from 'lucide-react';
-import { DOMAINS } from '../data/domains';
 import { generateQuestionsWithAi } from '../lib/aiGenerator';
+import type { CertificationPack } from '../types/certification';
 import type { AiSettings, DomainId, Question } from '../types/question';
 
 interface AiGenerateModalProps {
   isOpen: boolean;
+  certification: CertificationPack;
   settings: AiSettings;
   onOpenSettings: () => void;
   onGenerated: (questions: Question[]) => void;
   onClose: () => void;
 }
 
-const TOPIC_SUGGESTIONS = [
-  'Amazon Aurora DSQL',
-  'S3 Tables & S3 Vectors',
-  'Bedrock Guardrails & AgentCore',
-  'Lambda Durable Functions',
-  'EKS Auto Mode',
-  'CloudFront VPC Origins & OAC',
-];
-
 export function AiGenerateModal({
   isOpen,
+  certification,
   settings,
   onOpenSettings,
   onGenerated,
@@ -43,12 +36,16 @@ export function AiGenerateModal({
     setLoading(true);
     setError('');
     try {
-      const generated = await generateQuestionsWithAi(settings, {
-        domain,
-        topic,
-        count,
-        latestOnly,
-      });
+      const generated = await generateQuestionsWithAi(
+        settings,
+        {
+          domain,
+          topic,
+          count,
+          latestOnly,
+        },
+        certification,
+      );
       onGenerated(generated);
       onClose();
     } catch (err) {
@@ -69,7 +66,9 @@ export function AiGenerateModal({
         <div className="drawer-header">
           <div className="filter-group">
             <Sparkles size={17} aria-hidden="true" />
-            <h2 className="section-heading">Generate fresh SAA-C03 questions</h2>
+            <h2 className="section-heading">
+              Generate fresh {certification.code} questions
+            </h2>
           </div>
           <button
             type="button"
@@ -116,7 +115,7 @@ export function AiGenerateModal({
               }}
             >
               <option value="all">All domains (exam-weighted)</option>
-              {DOMAINS.map((d) => (
+              {certification.domains.map((d) => (
                 <option key={d.id} value={String(d.id)}>
                   Domain {d.id}: {d.fullName}
                 </option>
@@ -126,18 +125,21 @@ export function AiGenerateModal({
 
           <div className="field">
             <label className="control-label" htmlFor="gen-topic">
-              AWS service or focus topic (optional)
+              Service or focus topic (optional)
             </label>
             <input
               id="gen-topic"
               type="text"
               className="text-input"
-              placeholder="e.g. Amazon S3 Tables, Aurora DSQL, VPC Lattice"
+              placeholder={
+                certification.aiPromptContext.topicSuggestions[0] ??
+                'Enter a focus topic'
+              }
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
             />
             <div className="pool-pills" style={{ marginTop: 'var(--space-2xs)' }}>
-              {TOPIC_SUGGESTIONS.map((item) => (
+              {certification.aiPromptContext.topicSuggestions.map((item) => (
                 <button
                   key={item}
                   type="button"
@@ -179,7 +181,7 @@ export function AiGenerateModal({
               onChange={(e) => setLatestOnly(e.target.checked)}
             />
             <span className="explanation-prose">
-              Prioritize latest 2024 to 2026 AWS services
+              Prioritize {certification.latestFeatureLabel} services and capabilities
             </span>
           </label>
 

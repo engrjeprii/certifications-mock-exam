@@ -7,11 +7,13 @@ import {
   createDefaultAiSettings,
   createDefaultProgress,
   deleteAiQuestion,
+  loadActiveCertificationId,
   loadAiSettings,
   loadProgress,
   recordAnswer,
   recordServiceQuizAnswer,
   resetStudyProgress,
+  saveActiveCertificationId,
   saveAiSettings,
   saveProgress,
   toggleBookmark,
@@ -131,5 +133,25 @@ describe('storage', () => {
     progress = recordServiceQuizAnswer(progress, 'Amazon Aurora DSQL', true);
     expect(progress.serviceQuiz.streak).toBe(1);
     expect(progress.serviceQuiz.missedNames).toEqual([]);
+  });
+
+  it('isolates progress per certification ID and migrates legacy saa_c03_progress_v1', () => {
+    localStorage.setItem(
+      'saa_c03_progress_v1',
+      JSON.stringify({ totalAttempted: 7, totalCorrect: 5 }),
+    );
+    const migrated = loadProgress('aws-saa-c03');
+    expect(migrated.totalAttempted).toBe(7);
+    expect(migrated.totalCorrect).toBe(5);
+
+    const otherCert = loadProgress('aws-dva-c02');
+    expect(otherCert.totalAttempted).toBe(0);
+
+    saveProgress(recordAnswer(otherCert, VERIFIED_QUESTIONS[0], true), 'aws-dva-c02');
+    expect(loadProgress('aws-dva-c02').totalAttempted).toBe(1);
+    expect(loadProgress('aws-saa-c03').totalAttempted).toBe(7);
+
+    saveActiveCertificationId('aws-dva-c02');
+    expect(loadActiveCertificationId()).toBe('aws-dva-c02');
   });
 });
