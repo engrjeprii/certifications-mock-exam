@@ -12,19 +12,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable Amazon EKS Pod Identity using the EKS Pod Identity Agent add-on and associate IAM roles directly with Kubernetes service accounts.',
+        text: 'Enable the Amazon EKS Pod Identity Agent add-on and map IAM roles to Kubernetes service accounts via EKS Pod Identity.',
       },
       {
         id: 'b',
-        text: 'Attach broad IAM permissions directly to the EC2 worker node instance profile shared by all pods.',
+        text: 'Attach the required pod IAM policies directly to the shared EC2 worker node IAM instance profiles across all 30 EKS clusters.',
       },
       {
         id: 'c',
-        text: 'Store long-lived IAM user access keys inside Kubernetes Secrets in every namespace.',
+        text: 'Provision dedicated IAM user access keys and store them inside Kubernetes Secrets across each cluster namespace.',
       },
       {
         id: 'd',
-        text: 'Create an AWS IAM Identity Center permission set for each Kubernetes deployment pod.',
+        text: 'Configure AWS IAM Identity Center permission sets mapped directly to Kubernetes deployment service accounts.',
       },
     ],
     correctOptionIds: ['a'],
@@ -58,19 +58,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Configure AWS IAM Roles Anywhere with a trust anchor pointing to the corporate CA so servers exchange signed X.509 certificates for temporary STS IAM role credentials.',
+        text: 'Configure AWS IAM Roles Anywhere with a trust anchor referencing the corporate CA and a role profile.',
       },
       {
         id: 'b',
-        text: 'Create an IAM user per factory server and rotate its static access key every 90 days via cron.',
+        text: 'Create an IAM user for each factory server and automate 90-day static access key rotation using a local cron script.',
       },
       {
         id: 'c',
-        text: 'Install the EC2 Instance Metadata Service (IMDSv2) daemon on the on-premises Linux servers.',
+        text: 'Configure the EC2 Instance Metadata Service (IMDSv2) daemon on the on-premises servers to vend temporary IAM credentials.',
       },
       {
         id: 'd',
-        text: 'Use Amazon Cognito User Pools with corporate username/password logins baked into server scripts.',
+        text: 'Authenticate the factory servers against an Amazon Cognito User Pool using static service credentials stored in config files.',
       },
     ],
     correctOptionIds: ['a'],
@@ -103,7 +103,7 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon Verified Permissions with Cedar policies stored in a managed policy store.',
+        text: 'Amazon Verified Permissions using Cedar policies stored in a managed policy store.',
       },
       {
         id: 'b',
@@ -111,11 +111,11 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
       },
       {
         id: 'c',
-        text: 'Amazon VPC Network ACLs filtering HTTP JSON document IDs.',
+        text: 'Amazon VPC Network ACLs filtering inbound API payloads by document ID and lock status.',
       },
       {
         id: 'd',
-        text: 'AWS IAM Access Analyzer unused access rules.',
+        text: 'AWS IAM Access Analyzer policy validation rules attached to each SaaS tenant database.',
       },
     ],
     correctOptionIds: ['a'],
@@ -148,23 +148,23 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable AWS Systems Manager Session Manager on the EC2 instances (via the SSM Agent and AmazonSSMManagedInstanceCore IAM role) and delete the bastion host and port 22 inbound rules.',
+        text: 'Enable AWS Systems Manager Session Manager on the EC2 instances and remove the bastion host and port 22.',
       },
       {
         id: 'b',
-        text: 'Configure Session Manager session logging to stream encrypted session output to Amazon S3 and CloudWatch Logs, with IAM session start events recorded in CloudTrail.',
+        text: 'Enable Session Manager session logging to Amazon S3 and CloudWatch Logs alongside AWS CloudTrail.',
       },
       {
         id: 'c',
-        text: 'Move the SSH bastion host to a private subnet and allow port 22 from 0.0.0.0/0 on the ALB.',
+        text: 'Move the SSH bastion host into a private subnet and route port 22 traffic through an Application Load Balancer.',
       },
       {
         id: 'd',
-        text: 'Use AWS Secrets Manager to email SSH PEM keys to administrators before each login.',
+        text: 'Store shared SSH PEM keys in AWS Secrets Manager and email short-lived key copies to admins before login.',
       },
       {
         id: 'e',
-        text: 'Enable VPC Flow Logs to capture decrypted SSH shell commands inside S3.',
+        text: 'Enable VPC Flow Logs on the private subnets to record SSH shell commands and output directly to Amazon S3.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -174,8 +174,8 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Session Manager eliminates SSH port 22, PEM keys, and bastion host maintenance.',
         b: 'Correct. Session Manager logs full command/output transcripts to S3/CloudWatch while CloudTrail audits who started sessions.',
-        c: 'Incorrect. ALBs do not proxy raw SSH port 22 and allowing 0.0.0.0/0 breaks least privilege.',
-        d: 'Incorrect. Distributing PEM keys via email leaves static SSH credentials and open port 22 intact.',
+        c: 'Incorrect. ALBs operate at Layer 7 HTTP/HTTPS and do not proxy SSH port 22, and this retains bastion patching and SSH keys.',
+        d: 'Incorrect. Emailing PEM keys leaves static SSH credentials, bastion hosts, and open port 22 intact without keystroke logging.',
         e: 'Incorrect. VPC Flow Logs capture IP/port metadata only; they never capture encrypted SSH command contents.',
       },
       examClues: [
@@ -199,19 +199,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Provision a public TLS certificate in AWS Certificate Manager (ACM) using DNS validation in Route 53 and attach it to the ALB HTTPS listener.',
+        text: 'Request a public certificate in AWS Certificate Manager (ACM) with Route 53 DNS validation and attach it to the ALB.',
       },
       {
         id: 'b',
-        text: 'Store the private TLS key in an S3 bucket and write a weekly EC2 cron job to re-upload certificates to the ALB.',
+        text: 'Store the third-party private TLS key in Amazon S3 and run a weekly EC2 cron job to re-import certificates into ACM.',
       },
       {
         id: 'c',
-        text: 'Disable HTTPS on the ALB and terminate TLS inside EC2 Apache configs using self-signed certificates.',
+        text: 'Terminate HTTPS on the EC2 web servers with self-signed certificates and switch the ALB listener to TCP passthrough.',
       },
       {
         id: 'd',
-        text: 'Use AWS KMS to generate public browser-trusted X.509 certificates automatically.',
+        text: 'Configure AWS KMS asymmetric signing keys to automatically generate browser-trusted public X.509 certificates.',
       },
     ],
     correctOptionIds: ['a'],
@@ -221,7 +221,7 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. ACM public certificates are free and auto-renew seamlessly when DNS-validated (especially with Route 53).',
         b: 'Incorrect. Manually imported third-party certificates in ACM do NOT auto-renew and require ongoing renewal automation.',
-        c: 'Incorrect. Self-signed certificates trigger browser security warnings and add management overhead.',
+        c: 'Incorrect. ALB is a Layer 7 load balancer that does not do raw TCP passthrough, and self-signed certificates trigger browser security warnings.',
         d: 'Incorrect. AWS KMS manages symmetric/asymmetric keys, not browser-trusted public CA certificates.',
       },
       examClues: [
@@ -244,19 +244,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'AWS CloudHSM deployed across multiple Availability Zones.',
+        text: 'AWS CloudHSM cluster deployed across multiple Availability Zones.',
       },
       {
         id: 'b',
-        text: 'Standard AWS KMS multi-tenant keys with AWS-managed key material.',
+        text: 'Standard AWS KMS multi-tenant keys backed by AWS-managed key material and automatic rotation.',
       },
       {
         id: 'c',
-        text: 'Amazon S3 SSE-S3 default server-side encryption.',
+        text: 'Amazon S3 default SSE-S3 encryption using AES-256 keys managed transparently by the S3 service.',
       },
       {
         id: 'd',
-        text: 'AWS Secrets Manager encrypted with the default aws/secretsmanager key.',
+        text: 'AWS Secrets Manager secrets encrypted with the default aws/secretsmanager multi-tenant KMS key.',
       },
     ],
     correctOptionIds: ['a'],
@@ -290,19 +290,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Run the sensitive processing inside an AWS Nitro Enclave paired with a KMS key policy checking Nitro cryptographic attestation measurements (PCRs).',
+        text: 'Run the workload inside an AWS Nitro Enclave with a KMS key policy validating Nitro cryptographic attestation.',
       },
       {
         id: 'b',
-        text: 'Encrypt the root EBS volume with SSE-KMS and use standard Linux file permissions (chmod 600).',
+        text: 'Encrypt the attached EBS volumes with an SSE-KMS CMK and restrict host processes using strict SELinux and chmod rules.',
       },
       {
         id: 'c',
-        text: 'Store the decrypted records inside EC2 Instance Store NVMe volumes instead of EBS.',
+        text: 'Store the decrypted genomic records on EC2 Instance Store NVMe volumes instead of Amazon EBS volumes.',
       },
       {
         id: 'd',
-        text: 'Place the EC2 instance in an isolated private subnet with no Internet Gateway.',
+        text: 'Launch the EC2 instance inside an isolated private subnet with no Internet Gateway or SSH key pair.',
       },
     ],
     correctOptionIds: ['a'],
@@ -335,23 +335,23 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Create an AWS CloudTrail organization trail in the management/delegated admin account writing SSE-KMS encrypted logs to a central security S3 bucket.',
+        text: 'Create an AWS CloudTrail organization trail in the management account writing SSE-KMS logs to a central S3 bucket.',
       },
       {
         id: 'b',
-        text: 'Enable CloudTrail log file integrity validation (SHA-256 hashing and RSA digital signatures) on the organization trail.',
+        text: 'Enable CloudTrail log file integrity validation using SHA-256 hashing and RSA digital signatures.',
       },
       {
         id: 'c',
-        text: 'Ask each member account owner to configure a single-account trail and store logs locally.',
+        text: 'Configure single-account CloudTrail trails in each member account storing logs in local S3 buckets.',
       },
       {
         id: 'd',
-        text: 'Use Amazon CloudWatch Logs retention alone without CloudTrail log validation.',
+        text: 'Stream CloudTrail events to Amazon CloudWatch Logs without enabling S3 log file integrity validation.',
       },
       {
         id: 'e',
-        text: 'Enable VPC Flow Logs instead of CloudTrail to record IAM API calls.',
+        text: 'Enable VPC Flow Logs across all 60 member accounts to record IAM and control-plane API calls.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -386,19 +386,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable AWS Config managed rules (such as restricted-ssh and s3-bucket-public-read-prohibited) paired with AWS Systems Manager Automation remediation actions.',
+        text: 'Configure AWS Config managed rules paired with AWS Systems Manager Automation remediation actions.',
       },
       {
         id: 'b',
-        text: 'Use AWS Trusted Advisor free checks alone to automatically revoke Security Group rules.',
+        text: 'Enable AWS Trusted Advisor security checks with Amazon SNS notifications to auto-revoke public access.',
       },
       {
         id: 'c',
-        text: 'Enable Amazon Inspector to continuously monitor S3 bucket public ACLs and auto-remediate them.',
+        text: 'Enable Amazon Inspector continuous scanning to detect public S3 bucket ACLs and auto-remediate rules.',
       },
       {
         id: 'd',
-        text: 'Schedule a weekly AWS CloudFormation stack drift report by email.',
+        text: 'Schedule a daily AWS CloudFormation drift detection check on VPC templates with SNS email alerts.',
       },
     ],
     correctOptionIds: ['a'],
@@ -407,9 +407,9 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
         'AWS Config evaluates resource configuration snapshots continuously against managed or custom rules and integrates natively with AWS Systems Manager (SSM) Automation documents for automatic remediation of noncompliant resources.',
       optionBreakdown: {
         a: 'Correct. AWS Config Rules detect noncompliant resource configurations and trigger SSM Automation for immediate auto-remediation.',
-        b: 'Incorrect. Trusted Advisor does not execute automatic infrastructure remediation and basic tier omits most security checks.',
+        b: 'Incorrect. Trusted Advisor checks are periodic recommendations without native automated infrastructure remediation.',
         c: 'Incorrect. Inspector scans EC2/ECR/Lambda for software CVEs and network reachability; it does not remediate S3 public policies.',
-        d: 'Incorrect. Weekly email reports are slow and manual, missing continuous immediate remediation.',
+        d: 'Incorrect. CloudFormation drift detection is not continuous real-time remediation and only checks resources managed inside CloudFormation stacks.',
       },
       examClues: [
         'Continuous compliance monitoring for public S3 or SSH 0.0.0.0/0',
@@ -431,19 +431,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'AWS Artifact in the AWS Management Console.',
+        text: 'Download the official compliance reports and agreements from AWS Artifact in the AWS Management Console.',
       },
       {
         id: 'b',
-        text: 'AWS Security Hub compliance summary export.',
+        text: 'Export the AWS Security Hub compliance posture summary report for the organization security standards.',
       },
       {
         id: 'c',
-        text: 'Amazon Inspector vulnerability PDF report.',
+        text: 'Generate a consolidated compliance and vulnerability PDF export from Amazon Inspector across member accounts.',
       },
       {
         id: 'd',
-        text: 'AWS CloudTrail event history CSV export.',
+        text: 'Export the AWS Audit Manager prebuilt compliance report for underlying AWS data center controls.',
       },
     ],
     correctOptionIds: ['a'],
@@ -454,7 +454,7 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. AWS Artifact is the dedicated self-service home for AWS compliance reports and agreements.',
         b: 'Incorrect. Security Hub tracks your own account’s security findings, not AWS’s third-party auditor SOC/ISO reports.',
         c: 'Incorrect. Inspector reports CVE vulnerabilities in your EC2/ECR/Lambda workloads, not AWS infrastructure audits.',
-        d: 'Incorrect. CloudTrail records API calls in your account, not SOC 2 or PCI-DSS auditor attestations.',
+        d: 'Incorrect. AWS Audit Manager collects evidence from your own AWS account usage, not AWS’s third-party auditor attestations for underlying infrastructure.',
       },
       examClues: [
         'AWS’s latest SOC 2 Type II, ISO 27001, and PCI-DSS reports',
@@ -476,19 +476,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Configure Amazon S3 Access Grants integrated with AWS IAM Identity Center to map directory groups directly to S3 bucket/prefix permissions.',
+        text: 'Configure Amazon S3 Access Grants with IAM Identity Center mapping directory groups to prefixes.',
       },
       {
         id: 'b',
-        text: 'Add every individual employee ARN into one massive S3 bucket policy JSON document.',
+        text: 'Add every employee IAM ARN and prefix condition into a single shared S3 bucket policy JSON document.',
       },
       {
         id: 'c',
-        text: 'Enable S3 Object Access Control Lists (ACLs) on all 500 TB of objects per user.',
+        text: 'Enable S3 Object Access Control Lists (ACLs) across all 500 TB of objects and assign per-user grants.',
       },
       {
         id: 'd',
-        text: 'Create 2,000 separate S3 buckets, one for each employee.',
+        text: 'Provision dedicated S3 buckets per department team and attach per-bucket IAM identity-based policies.',
       },
     ],
     correctOptionIds: ['a'],
@@ -499,7 +499,7 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. S3 Access Grants scales directory-group-to-S3-prefix permissions cleanly via IAM Identity Center.',
         b: 'Incorrect. S3 bucket policies have a hard 20 KB size limit and cannot hold thousands of individual grants.',
         c: 'Incorrect. S3 ACLs are legacy, disabled by default with Bucket Owner Enforced, and cannot scale cleanly to directory groups.',
-        d: 'Incorrect. AWS accounts default to 100–1,000 S3 buckets and splitting shared datasets into 2,000 buckets breaks manageability.',
+        d: 'Incorrect. Creating separate buckets per team or user hits account bucket quotas and fragments shared analytics datasets without resolving per-user prefix mapping.',
       },
       examClues: [
         'Thousands of employees mapped via Okta/IAM Identity Center groups',
@@ -521,19 +521,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Have the authenticated backend generate a short-lived (5-minute) S3 Presigned URL using its IAM role and return that URL to the client.',
+        text: 'Have the authenticated backend generate a 5-minute S3 Presigned URL with its IAM role for the client.',
       },
       {
         id: 'b',
-        text: 'Temporarily toggle S3 Block Public Access off for 5 minutes during each download.',
+        text: 'Temporarily disable S3 Block Public Access on the bucket for 5 minutes during each customer download.',
       },
       {
         id: 'c',
-        text: 'Stream the 200 MB file synchronously through an AWS Lambda API Gateway proxy.',
+        text: 'Stream the 200 MB customer print file synchronously through Amazon API Gateway and an AWS Lambda proxy.',
       },
       {
         id: 'd',
-        text: 'Embed the backend IAM role’s permanent credentials inside the browser JavaScript.',
+        text: 'Configure an Amazon CloudFront signed cookie granting unrestricted access to the entire S3 album bucket.',
       },
     ],
     correctOptionIds: ['a'],
@@ -544,7 +544,7 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. Presigned URLs provide temporary, object-scoped direct S3 download/upload access without opening the bucket.',
         b: 'Incorrect. Toggling bucket public access exposes objects globally and creates severe security race conditions.',
         c: 'Incorrect. API Gateway payloads cap at 10 MB and Lambda synchronous payloads at 6 MB, failing on 200 MB files.',
-        d: 'Incorrect. Exposing IAM credentials in client browsers compromises the entire role.',
+        d: 'Incorrect. A bucket-wide CloudFront signed cookie grants access beyond the single requested object and introduces unnecessary CloudFront distribution overhead.',
       },
       examClues: [
         'Private S3 bucket',
@@ -566,19 +566,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable S3 Block Public Access at the AWS account level (all 4 settings) and set S3 Object Ownership to Bucket owner enforced (disabling ACLs).',
+        text: 'Enable account-level S3 Block Public Access and set S3 Object Ownership to Bucket owner enforced.',
       },
       {
         id: 'b',
-        text: 'Set S3 Object Ownership to Object writer and rely on public-read ACL overrides.',
+        text: 'Set S3 Object Ownership to Object writer and attach an S3 bucket policy requiring bucket-owner-full-control ACLs.',
       },
       {
         id: 'c',
-        text: 'Enable S3 Static Website Hosting on every bucket to disable ACL evaluations.',
+        text: 'Enable S3 Static Website Hosting on every account bucket and attach an explicit Deny on s3:PutObjectAcl.',
       },
       {
         id: 'd',
-        text: 'Use an S3 Lifecycle rule to delete public objects once every 24 hours.',
+        text: 'Create an AWS Config rule with Systems Manager Automation to delete any publicly accessible S3 object daily.',
       },
     ],
     correctOptionIds: ['a'],
@@ -587,9 +587,9 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
         'Account-level S3 Block Public Access overrides any bucket policy or ACL attempting to grant public access, and setting Object Ownership to Bucket owner enforced disables legacy ACLs so the bucket owner automatically owns all uploaded objects.',
       optionBreakdown: {
         a: 'Correct. Account-level Block Public Access prevents public exposure and Bucket owner enforced disables ACLs while unifying object ownership.',
-        b: 'Incorrect. Object writer leaves uploaded cross-account objects owned by the uploader rather than the bucket owner.',
-        c: 'Incorrect. Static Website Hosting requires public reads and does not enforce bucket owner ownership.',
-        d: 'Incorrect. Deleting files every 24 hours leaves a full day of public data exposure and destroys data.',
+        b: 'Incorrect. Object writer leaves uploaded cross-account objects owned by the uploader unless ACLs are passed, and does not block public bucket policies.',
+        c: 'Incorrect. Static Website Hosting requires public reads and does not automatically transfer object ownership to the bucket owner.',
+        d: 'Incorrect. Daily deletion leaves a 24-hour public exposure window, destroys data, and does not fix cross-account object ownership.',
       },
       examClues: [
         'Never accidentally expose objects publicly via ACLs or policies',
@@ -611,19 +611,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable automatic key rotation on the KMS symmetric CMK with a custom rotation period set to 90 days.',
+        text: 'Enable automatic key rotation on the KMS symmetric CMK with a 90-day custom rotation period.',
       },
       {
         id: 'b',
-        text: 'Delete the old CMK every 90 days and immediately schedule 7-day deletion.',
+        text: 'Create a new KMS CMK every 90 days and schedule the previous CMK for immediate 7-day deletion.',
       },
       {
         id: 'c',
-        text: 'Switch to AWS-managed keys (aws/s3), which allow custom 30-to-90-day rotation intervals.',
+        text: 'Switch to AWS-managed keys (aws/s3 and aws/rds) configured with a 90-day custom rotation schedule.',
       },
       {
         id: 'd',
-        text: 'Manually copy every S3 object to a new bucket with a new key every 90 days.',
+        text: 'Run an AWS Glue job every 90 days to copy and re-encrypt all S3 objects under a newly created CMK.',
       },
     ],
     correctOptionIds: ['a'],
@@ -634,7 +634,7 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. KMS custom rotation period (down to 90 days) preserves old key material for decryption while rotating new encryptions automatically.',
         b: 'Incorrect. Deleting a KMS key makes all data encrypted with it permanently unrecoverable.',
         c: 'Incorrect. AWS-managed keys rotate on a fixed 1-year schedule and cannot be customized to 90 days.',
-        d: 'Incorrect. Manual re-encryption of terabytes of data is unnecessary and error-prone.',
+        d: 'Incorrect. Re-encrypting terabytes of data every 90 days violates the requirement to keep existing data readable without re-encryption.',
       },
       examClues: [
         'Rotate automatically every 90 days (shorter than 365 days)',
@@ -656,23 +656,23 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Provides an Account Factory and multi-account landing zone orchestrated over AWS Organizations, CloudTrail, and AWS Config.',
+        text: 'Provides an Account Factory and landing zone orchestrated over AWS Organizations, CloudTrail, and Config.',
       },
       {
         id: 'b',
-        text: 'Enforces preventive controls (implemented via SCPs/RCPs) and detective controls (implemented via AWS Config rules) from a centralized dashboard.',
+        text: 'Enforces preventive controls via SCPs/RCPs and detective controls via AWS Config rules centrally.',
       },
       {
         id: 'c',
-        text: 'Replaces AWS KMS as a dedicated hardware HSM appliance inside private subnets.',
+        text: 'Provisions dedicated single-tenant FIPS 140-3 Level 3 hardware HSM clusters inside member account VPCs.',
       },
       {
         id: 'd',
-        text: 'Acts as an inline Layer 7 web application firewall blocking SQL injection on ALBs.',
+        text: 'Deploys an inline Layer 7 web application firewall across every member account ALB to block SQL injection.',
       },
       {
         id: 'e',
-        text: 'Eliminates the need for AWS Organizations entirely by running outside IAM.',
+        text: 'Replaces AWS Organizations completely by managing multi-account billing and OUs outside IAM.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -707,19 +707,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Use AWS Lake Formation fine-grained access control with column-level, row-level, and cell-level permissions on the Glue Data Catalog table.',
+        text: 'Configure AWS Lake Formation column-level and row-level permissions on the AWS Glue Data Catalog table.',
       },
       {
         id: 'b',
-        text: 'Create an S3 bucket policy filtering individual Parquet rows where region = "EU".',
+        text: 'Attach an Amazon S3 bucket policy with string conditions filtering Parquet rows where region equals EU.',
       },
       {
         id: 'c',
-        text: 'Use an IAM policy condition on s3:GetObject restricting specific Parquet column names.',
+        text: 'Create an IAM identity-based policy on s3:GetObject restricting access to specific Parquet column names.',
       },
       {
         id: 'd',
-        text: 'Attach a Security Group rule to Amazon Athena blocking the ssn column.',
+        text: 'Configure Amazon Athena workgroup settings to mask the ssn and diagnosis columns using VPC Security Groups.',
       },
     ],
     correctOptionIds: ['a'],
@@ -730,7 +730,7 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. Lake Formation enforces column, row, and cell-level data lake security cleanly on a single shared S3 dataset.',
         b: 'Incorrect. S3 bucket policies operate at the bucket/prefix/object key level and cannot filter inside Parquet rows or columns.',
         c: 'Incorrect. IAM S3 actions cannot restrict access to individual columns inside a Parquet file.',
-        d: 'Incorrect. Security Groups inspect IP/port traffic only, not SQL table schemas.',
+        d: 'Incorrect. Security Groups inspect IP/port traffic only, not SQL table schemas or Parquet columns inside Athena.',
       },
       examClues: [
         'Parquet tables in S3 queried via Athena and EMR',
@@ -752,19 +752,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Configure Amazon Route 53 Resolver DNS Firewall rule groups with AWS Managed Domain Lists and associate them with the VPCs.',
+        text: 'Associate Route 53 Resolver DNS Firewall rule groups using AWS Managed Domain Lists with the VPCs.',
       },
       {
         id: 'b',
-        text: 'Add domain name strings directly into a VPC Network ACL outbound rule.',
+        text: 'Add explicit outbound DENY rules with the malicious domain strings to each private subnet Network ACL.',
       },
       {
         id: 'c',
-        text: 'Attach an AWS WAF web ACL to the VPC Route 53 Resolver IP.',
+        text: 'Associate an AWS WAF web ACL with the VPC Route 53 Resolver .2 IP address to filter DNS domain queries.',
       },
       {
         id: 'd',
-        text: 'Disable DNS resolution on the VPC to stop all internal service discovery.',
+        text: 'Disable the enableDnsSupport VPC attribute on private subnets so instances cannot resolve external domains.',
       },
     ],
     correctOptionIds: ['a'],
@@ -797,19 +797,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Require Instance Metadata Service Version 2 (IMDSv2) on all EC2 instances (HttpTokens = required), enforcing session-oriented PUT token headers.',
+        text: 'Require Instance Metadata Service Version 2 (IMDSv2) on all EC2 instances by setting HttpTokens to required.',
       },
       {
         id: 'b',
-        text: 'Keep IMDSv1 enabled and attach AdministratorAccess to the EC2 role.',
+        text: 'Leave IMDSv1 enabled on the EC2 instances and attach an IAM permissions boundary allowing read-only S3 access.',
       },
       {
         id: 'c',
-        text: 'Block outbound TCP port 443 in the EC2 Security Group.',
+        text: 'Block all outbound TCP port 443 and 80 traffic in the EC2 instance Security Group egress rules.',
       },
       {
         id: 'd',
-        text: 'Move the EC2 instance into a public subnet with an Elastic IP.',
+        text: 'Move the EC2 web servers into an isolated public subnet with a Network ACL denying inbound port 8080.',
       },
     ],
     correctOptionIds: ['a'],
@@ -818,9 +818,9 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
         'IMDSv2 requires an initial HTTP PUT request with a custom X-aws-ec2-metadata-token-ttl-seconds header to obtain a session token before reading metadata—blocking common GET-only SSRF proxies and open web-application firewalls from stealing IAM role credentials.',
       optionBreakdown: {
         a: 'Correct. Requiring IMDSv2 (HttpTokens=required) stops classic SSRF attacks against 169.254.169.254.',
-        b: 'Incorrect. IMDSv1 permits simple unauthenticated GET requests, and AdministratorAccess dramatically worsens the blast radius.',
+        b: 'Incorrect. IMDSv1 still permits simple unauthenticated GET requests from SSRF payloads to steal temporary credentials from 169.254.169.254.',
         c: 'Incorrect. Blocking HTTPS port 443 breaks outbound AWS SDK API calls without blocking internal link-local 169.254.169.254 access.',
-        d: 'Incorrect. Public subnets increase attack surface and do nothing to protect IMDS.',
+        d: 'Incorrect. Public subnets and inbound NACLs do not stop an SSRF payload already executing on the EC2 instance from reaching link-local 169.254.169.254.',
       },
       examClues: [
         'SSRF vulnerability targeting 169.254.169.254',
@@ -846,15 +846,15 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
       },
       {
         id: 'b',
-        text: 'ACM public DNS-validated certificates.',
+        text: 'AWS Certificate Manager (ACM) public certificates validated via Route 53 private hosted zones.',
       },
       {
         id: 'c',
-        text: 'AWS KMS symmetric encryption keys.',
+        text: 'AWS KMS asymmetric ECC key pairs configured to automatically issue X.509 mTLS leaf certificates.',
       },
       {
         id: 'd',
-        text: 'Amazon Cognito Identity Pools.',
+        text: 'Amazon Cognito Identity Pools issuing X.509 client certificates for internal microservice mTLS.',
       },
     ],
     correctOptionIds: ['a'],
@@ -863,7 +863,7 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
         'AWS Private CA provides a highly available private PKI hierarchy to issue private X.509 end-entity and mTLS certificates for internal services, IoT fleets, and IAM Roles Anywhere without exposing private domains to public CT logs.',
       optionBreakdown: {
         a: 'Correct. AWS Private CA manages private internal root/subordinate CAs and issues private mTLS certificates.',
-        b: 'Incorrect. ACM public certificates are issued for public internet domains, logged publicly, and cannot serve as a private organizational CA.',
+        b: 'Incorrect. ACM public certificates cannot validate private-only domains, are logged in public CT logs, and are issued by public CAs.',
         c: 'Incorrect. KMS does not act as an X.509 Certificate Authority for issuing mTLS leaf certificates automatically via ACM.',
         d: 'Incorrect. Cognito Identity Pools issue temporary STS IAM tokens, not private PKI X.509 certificates.',
       },
@@ -887,23 +887,23 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable VPC Flow Logs at the VPC/subnet level delivering metadata records to Amazon S3.',
+        text: 'Enable VPC Flow Logs at the VPC or subnet level delivering metadata records to Amazon S3.',
       },
       {
         id: 'b',
-        text: 'Configure VPC Traffic Mirroring on the flagged EC2 Nitro ENIs to copy full network packets to the IDS target.',
+        text: 'Configure VPC Traffic Mirroring on the flagged EC2 Nitro ENIs targeting the IDS appliance.',
       },
       {
         id: 'c',
-        text: 'Use VPC Flow Logs alone to capture full decrypted HTTP packet payloads.',
+        text: 'Enable VPC Flow Logs with custom all-fields format to capture full decrypted HTTP packet payloads to S3.',
       },
       {
         id: 'd',
-        text: 'Use AWS CloudTrail to log every TCP packet entering an EC2 ENI.',
+        text: 'Configure AWS CloudTrail data events to capture every TCP packet payload entering the flagged ENIs.',
       },
       {
         id: 'e',
-        text: 'Attach an S3 Bucket Policy to inspect live ENI packet headers.',
+        text: 'Attach an AWS Network Firewall logging configuration to inspect ENI packet payloads out-of-band without mirroring.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -915,7 +915,7 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
         b: 'Correct. VPC Traffic Mirroring duplicates full packet payloads from Nitro ENIs to an IDS appliance.',
         c: 'Incorrect. VPC Flow Logs never record packet payloads—only 5-tuple metadata and byte/packet counts.',
         d: 'Incorrect. CloudTrail records AWS control-plane/data API calls, not VPC TCP packets.',
-        e: 'Incorrect. S3 Bucket Policies govern S3 API requests, not VPC ENI packet capture.',
+        e: 'Incorrect. AWS Network Firewall requires inline VPC routing changes rather than copying live ENI packets out-of-band to an existing IDS appliance.',
       },
       examClues: [
         'Lightweight IP/port accept/reject metadata to S3',
@@ -938,19 +938,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Attach an Amazon API Gateway Lambda Authorizer (token-based) with response caching enabled for 300 seconds.',
+        text: 'Attach a token-based Amazon API Gateway Lambda Authorizer with response caching set to 300 seconds.',
       },
       {
         id: 'b',
-        text: 'Configure API Gateway AWS_IAM authorization and ask external partners to use the legacy opaque token as a SigV4 header.',
+        text: 'Configure API Gateway AWS_IAM authorization and instruct external partners to pass the legacy token as a SigV4 header.',
       },
       {
         id: 'c',
-        text: 'Require an API Gateway API Key header alone as the sole authentication and authorization check.',
+        text: 'Require an API Gateway API Key header linked to a usage plan as the primary token authentication check.',
       },
       {
         id: 'd',
-        text: 'Configure an Amazon S3 bucket policy on the API Gateway stage.',
+        text: 'Configure an Amazon Cognito User Pool authorizer on API Gateway to validate the legacy opaque bearer tokens.',
       },
     ],
     correctOptionIds: ['a'],
@@ -961,7 +961,7 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. Lambda Authorizers handle custom/legacy opaque tokens, emit dynamic IAM policies, and cache results for 300s.',
         b: 'Incorrect. AWS_IAM requires valid AWS IAM SigV4 signed requests, not third-party opaque bearer tokens.',
         c: 'Incorrect. API Gateway explicitly warns that API Keys are for usage-plan throttling/metering, NOT authentication or security.',
-        d: 'Incorrect. S3 bucket policies apply to S3 buckets, not API Gateway endpoints.',
+        d: 'Incorrect. Cognito User Pool authorizers validate Cognito-issued JWTs rather than custom opaque tokens minted by a legacy third-party identity broker.',
       },
       examClues: [
         'Custom opaque bearer tokens from a legacy third-party broker',
@@ -983,19 +983,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable the AWS WAF Bot Control managed rule group (Targeted level with browser interrogation/CAPTCHA challenges) on the CloudFront web ACL.',
+        text: 'Enable the AWS WAF Bot Control managed rule group at the Targeted level on the CloudFront web ACL.',
       },
       {
         id: 'b',
-        text: 'Block individual rotating IPv4 addresses manually in a VPC Network ACL.',
+        text: 'Block the rotating scraper IPv4 addresses manually using a VPC Network ACL on the origin subnet.',
       },
       {
         id: 'c',
-        text: 'Disable HTTPS on CloudFront so bots cannot negotiate TLS handshakes.',
+        text: 'Configure an AWS WAF rate-based rule set to the lowest 100-request 5-minute threshold per source IP address.',
       },
       {
         id: 'd',
-        text: 'Switch CloudFront from OAC to public S3 access.',
+        text: 'Enable CloudFront Origin Access Control (OAC) and restrict the User-Agent header via bucket policy.',
       },
     ],
     correctOptionIds: ['a'],
@@ -1005,8 +1005,8 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. AWS WAF Bot Control detects sophisticated rotating-IP bots using managed signatures and browser/behavioral challenges.',
         b: 'Incorrect. Manual NACL IP blocking cannot keep pace with rotating botnets and does not inspect CloudFront edge requests.',
-        c: 'Incorrect. Disabling HTTPS breaks security and compliance for legitimate ticket buyers.',
-        d: 'Incorrect. S3 public access has nothing to do with bot scraping against dynamic ticket endpoints.',
+        c: 'Incorrect. The scenario states bots rotate IP addresses rapidly and already bypass simple per-IP rate limits.',
+        d: 'Incorrect. Bots mimic legitimate User-Agent headers, and OAC protects static S3 origins rather than dynamic booking endpoints.',
       },
       examClues: [
         'Headless-browser scrapers and credential-stuffing bots',
@@ -1028,19 +1028,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable IAM database authentication on the Aurora cluster and have ECS tasks generate temporary RDS auth tokens via IAM.',
+        text: 'Enable IAM database authentication on the Aurora cluster and request temporary tokens via ECS task roles.',
       },
       {
         id: 'b',
-        text: 'Store a shared permanent MySQL root password in plaintext inside the Docker image.',
+        text: 'Store a shared MySQL root password in AWS Secrets Manager and hardcode it into the ECS container image.',
       },
       {
         id: 'c',
-        text: 'Disable TLS on Aurora so ECS tasks can connect without credentials.',
+        text: 'Configure mutual TLS encryption on Aurora MySQL without user authentication so ECS tasks connect passwordlessly.',
       },
       {
         id: 'd',
-        text: 'Use an S3 bucket policy to authenticate MySQL TCP port 3306 packets.',
+        text: 'Attach an Amazon S3 bucket policy with the ECS task role ARN to authenticate MySQL TCP port 3306 traffic.',
       },
     ],
     correctOptionIds: ['a'],
@@ -1049,8 +1049,8 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
         'IAM database authentication for RDS and Aurora allows services to authenticate using temporary, 15-minute IAM authentication tokens tied to an IAM role—eliminating stored database passwords for moderate connection rates.',
       optionBreakdown: {
         a: 'Correct. IAM DB auth uses 15-minute temporary IAM tokens tied to the ECS task role with zero static database passwords.',
-        b: 'Incorrect. Hardcoding root passwords in container images is a severe security violation.',
-        c: 'Incorrect. Disabling TLS weakens transport security and does not enable passwordless IAM authentication.',
+        b: 'Incorrect. Hardcoding root passwords in container images violates passwordless security and creates credential leak risk.',
+        c: 'Incorrect. Aurora MySQL still requires database user authentication and does not support passwordless task-role identity via mTLS alone.',
         d: 'Incorrect. S3 bucket policies do not govern MySQL database logins.',
       },
       examClues: [
@@ -1073,23 +1073,23 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Attach JSON metadata files (e.g., {"department": "engineering"}) alongside each source document in S3 during Knowledge Base ingestion.',
+        text: 'Place sidecar .metadata.json department files alongside each source document in S3 during ingestion.',
       },
       {
         id: 'b',
-        text: 'Pass an explicit metadata retrievalFilter matching the authenticated user’s verified department claims in the Bedrock Retrieve / RetrieveAndGenerate API call.',
+        text: 'Pass a deterministic metadata retrievalFilter matching the user verified department claims in the Bedrock API call.',
       },
       {
         id: 'c',
-        text: 'Instruct the LLM in the system prompt: "Please ignore HR documents if the user is in Engineering."',
+        text: 'Instruct the foundation model in the system prompt to ignore HR documents when queried by Engineering.',
       },
       {
         id: 'd',
-        text: 'Disable chunking in the Knowledge Base so all documents merge into one vector.',
+        text: 'Disable Knowledge Base chunking so each document embeds as a single vector without department metadata.',
       },
       {
         id: 'e',
-        text: 'Rely on S3 Server Access Logging to block unauthorized RAG chunks after the LLM already answered.',
+        text: 'Enable S3 Server Access Logging to audit and reject unauthorized RAG chunks after model generation.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -1124,19 +1124,19 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Designate a delegated administrator for Amazon Macie in AWS Organizations and run automated sensitive data discovery across all member accounts’ S3 buckets.',
+        text: 'Designate an Amazon Macie delegated administrator in AWS Organizations with automated S3 discovery.',
       },
       {
         id: 'b',
-        text: 'Enable Amazon GuardDuty S3 Protection, which parses CSV contents for credit card regex patterns.',
+        text: 'Enable Amazon GuardDuty S3 Protection across the organization to inspect CSV payloads for credit card patterns.',
       },
       {
         id: 'c',
-        text: 'Enable AWS Config s3-bucket-versioning-enabled rule across the organization.',
+        text: 'Enable the AWS Config s3-bucket-server-side-encryption-enabled managed rule across all 45 member accounts.',
       },
       {
         id: 'd',
-        text: 'Use Amazon Inspector to scan S3 object contents for PCI-DSS credit card numbers.',
+        text: 'Configure Amazon Inspector across the 45 member accounts to scan S3 object contents for PCI-DSS credit card numbers.',
       },
     ],
     correctOptionIds: ['a'],
@@ -1146,7 +1146,7 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Amazon Macie automatically discovers credit card numbers and PII inside S3 objects across an AWS Organization.',
         b: 'Incorrect. GuardDuty S3 Protection analyzes CloudTrail S3 data-event API patterns (anomalous access), not file contents.',
-        c: 'Incorrect. AWS Config checks bucket metadata/settings like versioning, not CSV file contents.',
+        c: 'Incorrect. AWS Config checks bucket encryption settings rather than scanning CSV contents for credit card numbers or national IDs.',
         d: 'Incorrect. Amazon Inspector scans EC2, ECR, and Lambda for software CVEs, not S3 CSV contents.',
       },
       examClues: [
@@ -1173,15 +1173,15 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
       },
       {
         id: 'b',
-        text: 'AWS Artifact alone to generate screenshots of the customer’s IAM roles.',
+        text: 'AWS Artifact configured to continuously capture screenshots of member account IAM roles and CloudTrail.',
       },
       {
         id: 'c',
-        text: 'Amazon S3 Storage Lens.',
+        text: 'Amazon S3 Storage Lens dashboards exporting account encryption metrics into PCI-DSS audit packages.',
       },
       {
         id: 'd',
-        text: 'AWS Trusted Advisor cost optimization pillar.',
+        text: 'AWS Trusted Advisor security and cost checks scheduled weekly to generate HIPAA evidence bundles.',
       },
     ],
     correctOptionIds: ['a'],
@@ -1214,23 +1214,23 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable Amazon S3 Metadata on the general-purpose bucket so S3 automatically maintains a live, queryable Apache Iceberg metadata table in S3 Tables.',
+        text: 'Enable Amazon S3 Metadata on the general-purpose bucket to maintain a queryable Apache Iceberg table.',
       },
       {
         id: 'b',
-        text: 'Query the S3 Metadata Iceberg table directly with Amazon Athena (or Spark) to audit encryption, tags, and object properties in near-real time.',
+        text: 'Query the S3 Metadata Iceberg table with Amazon Athena to audit encryption, tags, and object attributes.',
       },
       {
         id: 'c',
-        text: 'Run daily S3 Inventory CSV dumps and wait 48 hours for near-real-time security audits.',
+        text: 'Configure daily S3 Inventory CSV exports to another bucket and query them with Amazon Athena.',
       },
       {
         id: 'd',
-        text: 'Call s3:ListObjectsV2 recursively across billions of keys every 5 minutes.',
+        text: 'Invoke s3:ListObjectsV2 and s3:HeadObject recursively across all keys from an AWS Lambda cron job.',
       },
       {
         id: 'e',
-        text: 'Store object encryption headers inside EC2 Instance Store volumes.',
+        text: 'Stream S3 Event Notifications into Amazon SQS and index object headers inside EC2 Instance Store volumes.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -1241,8 +1241,8 @@ export const DOMAIN_1_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. S3 Metadata automatically populates a queryable Apache Iceberg metadata table within minutes of object changes.',
         b: 'Correct. Amazon Athena queries the S3 Metadata Iceberg table directly using standard SQL.',
         c: 'Incorrect. S3 Inventory delivers daily/weekly batch snapshots rather than near-real-time metadata tables.',
-        d: 'Incorrect. Recursive ListObjectsV2 calls across billions of objects are slow, expensive, and omit detailed per-object headers/tags without extra HeadObject calls.',
-        e: 'Incorrect. Instance Store is ephemeral EC2 block storage unrelated to S3 object auditing.',
+        d: 'Incorrect. Recursive ListObjectsV2 and HeadObject calls across billions of objects are slow, expensive, and fail near-real-time requirements.',
+        e: 'Incorrect. Instance Store is ephemeral block storage unsuitable for durable multi-billion-object SQL metadata auditing, and requires custom pipelines.',
       },
       examClues: [
         'Multi-billion-object S3 bucket needing near-real-time encryption/tag visibility via SQL',

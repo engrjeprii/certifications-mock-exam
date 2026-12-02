@@ -12,19 +12,19 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Transition objects after 30 days via S3 Lifecycle to Amazon S3 Glacier Instant Retrieval.',
+        text: 'Create an S3 Lifecycle rule to transition objects after 30 days to Amazon S3 Glacier Instant Retrieval.',
       },
       {
         id: 'b',
-        text: 'Transition objects after 30 days to Amazon S3 Glacier Flexible Retrieval.',
+        text: 'Create an S3 Lifecycle rule to transition objects after 30 days to S3 Glacier Flexible Retrieval.',
       },
       {
         id: 'c',
-        text: 'Transition objects after 30 days to Amazon S3 Glacier Deep Archive.',
+        text: 'Create an S3 Lifecycle rule to transition objects after 30 days to Amazon S3 Standard-IA.',
       },
       {
         id: 'd',
-        text: 'Keep all 400 TB in Amazon S3 Standard permanently.',
+        text: 'Create an S3 Lifecycle rule to transition objects after 30 days to Amazon S3 Glacier Deep Archive.',
       },
     ],
     correctOptionIds: ['a'],
@@ -34,8 +34,8 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Glacier Instant Retrieval combines archive-level pricing with millisecond synchronous access.',
         b: 'Incorrect. Glacier Flexible Retrieval takes 1–5 minutes (Expedited) up to 12 hours to restore, failing millisecond access.',
-        c: 'Incorrect. Glacier Deep Archive takes 12–48 hours to restore.',
-        d: 'Incorrect. S3 Standard costs several times more per GB-month for 400 TB of cold scans.',
+        c: 'Incorrect. S3 Standard-IA costs roughly three times more per GB-month than Glacier Instant Retrieval for data accessed less than once a year.',
+        d: 'Incorrect. Glacier Deep Archive takes 12–48 hours to restore and fails the millisecond download requirement.',
       },
       examClues: [
         'Accessed less than once a year',
@@ -57,19 +57,19 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Store the easily recreatable thumbnails in Amazon S3 One Zone-Infrequent Access (One Zone-IA).',
+        text: 'Store the regenerated thumbnails in the Amazon S3 One Zone-Infrequent Access storage class.',
       },
       {
         id: 'b',
-        text: 'Enable S3 Cross-Region Replication on the thumbnails into three additional Regions.',
+        text: 'Store the thumbnails in Amazon S3 Standard-Infrequent Access with Cross-Region Replication enabled.',
       },
       {
         id: 'c',
-        text: 'Store thumbnails in Amazon S3 Express One Zone.',
+        text: 'Move the thumbnails into an Amazon S3 Express One Zone directory bucket in a single Availability Zone.',
       },
       {
         id: 'd',
-        text: 'Move thumbnails into S3 Glacier Deep Archive while still requiring millisecond reads.',
+        text: 'Transition the thumbnails to Amazon S3 Glacier Flexible Retrieval with Expedited retrievals enabled.',
       },
     ],
     correctOptionIds: ['a'],
@@ -78,9 +78,9 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
         'Amazon S3 One Zone-IA costs 20% less than Standard-IA because data resides in a single Availability Zone—making it the canonical cost-optimized answer whenever objects are infrequently accessed AND easily recreatable from primary sources.',
       optionBreakdown: {
         a: 'Correct. One Zone-IA cuts infrequent storage cost by 20% for easily recreatable secondary derivatives with millisecond access.',
-        b: 'Incorrect. Replicating recreatable thumbnails across 3 Regions quadruples storage and replication bills unnecessarily.',
-        c: 'Incorrect. S3 Express One Zone is a high-performance premium tier costing far more than One Zone-IA.',
-        d: 'Incorrect. Glacier Deep Archive requires 12–48 hour restores and fails millisecond retrieval.',
+        b: 'Incorrect. Standard-IA costs more than One Zone-IA, and Cross-Region Replication multiplies storage and transfer costs for recreatable copies.',
+        c: 'Incorrect. S3 Express One Zone is a high-performance low-latency tier priced much higher than One Zone-IA.',
+        d: 'Incorrect. Glacier Flexible Retrieval requires 1–5 minute asynchronous restores even with Expedited retrieval and fails millisecond reads.',
       },
       examClues: [
         'Secondary thumbnails easily regenerated from original RAW files',
@@ -102,19 +102,19 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable EFS Lifecycle Management to automatically transition files not accessed for 30 days to EFS Infrequent Access (IA) and older cold files after 90 days to EFS Archive.',
+        text: 'Enable EFS Lifecycle Management to tier inactive files to EFS Infrequent Access and EFS Archive.',
       },
       {
         id: 'b',
-        text: 'Keep all 80 TB in EFS Standard storage permanently.',
+        text: 'Switch the EFS file system throughput mode from Bursting to Elastic throughput without enabling lifecycle rules.',
       },
       {
         id: 'c',
-        text: 'Delete files after 30 days and violate the 3-year retention mandate.',
+        text: 'Configure an AWS DataSync task to move files older than 30 days to S3 Glacier and delete them from EFS.',
       },
       {
         id: 'd',
-        text: 'Copy files manually onto unbacked EC2 Instance Store volumes.',
+        text: 'Copy files older than 30 days onto Amazon EBS Cold HDD (sc1) volumes attached to a single EC2 NFS server.',
       },
     ],
     correctOptionIds: ['a'],
@@ -123,9 +123,9 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
         'Amazon EFS Lifecycle Management transparently tiers inactive files from EFS Standard to EFS Infrequent Access (up to 92% cheaper) and EFS Archive (even lower cost for cold POSIX data) while keeping every file visible under the exact same POSIX directory path.',
       optionBreakdown: {
         a: 'Correct. EFS Lifecycle Management tiers cold files to EFS IA / EFS Archive transparently with zero code or mount changes.',
-        b: 'Incorrect. Keeping 80 TB in EFS Standard wastes significant storage spend when 85% is cold.',
-        c: 'Incorrect. Deleting files breaks the 3-year POSIX retention requirement.',
-        d: 'Incorrect. Instance Store is ephemeral and not a shared 3-year POSIX file system.',
+        b: 'Incorrect. Changing throughput mode does not reduce storage costs for the 85% cold files sitting in EFS Standard.',
+        c: 'Incorrect. Moving files off EFS to S3 Glacier removes them from the POSIX mount namespace, violating the 3-year mounted POSIX requirement.',
+        d: 'Incorrect. Self-managing an EC2 NFS server on EBS Cold HDD adds single-AZ operational overhead and breaks managed EFS POSIX sharing.',
       },
       examClues: [
         '80 TB on Amazon EFS with 85% untouched after 30 days',
@@ -147,23 +147,23 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Migrate gp2 volumes online to gp3 using Elastic Volumes (~20% lower base GB cost plus 3,000 free baseline IOPS).',
+        text: 'Modify the gp2 EBS volumes online to the gp3 volume type using Elastic Volumes.',
       },
       {
         id: 'b',
-        text: 'Identify unattached ("available") EBS volumes and expired snapshots via Trusted Advisor / Compute Optimizer, snapshot needed data once, and delete unattached volumes and stale snapshots.',
+        text: 'Locate unattached EBS volumes and stale snapshots with Trusted Advisor and delete unneeded resources.',
       },
       {
         id: 'c',
-        text: 'Convert all gp2 volumes to io2 Block Express with 64,000 provisioned IOPS.',
+        text: 'Convert the 500 GB gp2 volumes to io2 Block Express volumes provisioned with 3,000 IOPS each.',
       },
       {
         id: 'd',
-        text: 'Disable EBS encryption to halve per-GB volume pricing.',
+        text: 'Resize the 500 GB gp2 volumes up to 1 TB each so they reach 3,000 baseline IOPS without io2 charges.',
       },
       {
         id: 'e',
-        text: 'Increase gp2 sizes from 500 GB to 2 TB to boost burst credits.',
+        text: 'Enable Amazon EBS Fast Snapshot Restore on the 2-year-old snapshots while keeping unattached volumes available.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -173,9 +173,9 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Converting gp2 -> gp3 online cuts base storage cost ~20% and includes 3,000 free IOPS.',
         b: 'Correct. Purging orphaned unattached EBS volumes and obsolete snapshots eliminates pure idle waste.',
-        c: 'Incorrect. io2 Block Express charges significantly more per GB plus high per-IOPS fees.',
-        d: 'Incorrect. EBS encryption is free; disabling it saves $0 and breaks security.',
-        e: 'Incorrect. Increasing volume sizes quadruples EBS billing.',
+        c: 'Incorrect. io2 Block Express charges higher per-GB storage plus per-provisioned-IOPS fees, increasing EBS spend.',
+        d: 'Incorrect. Doubling gp2 volume size to 1 TB doubles monthly GB storage charges instead of upgrading to gp3.',
+        e: 'Incorrect. Fast Snapshot Restore adds hourly DSU fees and keeping available volumes continues full GB-month billing.',
       },
       examClues: [
         'Older gp2 volumes and unattached EBS volumes left after termination',
@@ -198,19 +198,19 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Switch the Aurora cluster storage configuration from Aurora Standard to Aurora I/O-Optimized (zero I/O request charges).',
+        text: 'Switch the Aurora cluster storage configuration from Aurora Standard to Aurora I/O-Optimized.',
       },
       {
         id: 'b',
-        text: 'Migrate Aurora to an RDS Single-AZ db.t3.micro instance.',
+        text: 'Add two Aurora Read Replicas to distribute read queries across multiple DB instances in the cluster.',
       },
       {
         id: 'c',
-        text: 'Disable Aurora automatic storage scaling.',
+        text: 'Migrate the production cluster to an Amazon RDS Single-AZ db.t4g.medium instance with gp3 storage.',
       },
       {
         id: 'd',
-        text: 'Add three more Aurora Read Replicas to eliminate storage I/O billing.',
+        text: 'Configure Amazon RDS Proxy in front of the Aurora writer endpoint to pool application connections.',
       },
     ],
     correctOptionIds: ['a'],
@@ -219,9 +219,9 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
         'Amazon Aurora I/O-Optimized charges a slightly higher flat rate for compute and storage while reducing I/O request fees to $0—saving up to 40% whenever I/O charges exceed ~25% of total Aurora spend.',
       optionBreakdown: {
         a: 'Correct. Switching to Aurora I/O-Optimized saves money and eliminates variable I/O fees whenever I/O exceeds ~25% of Aurora cost.',
-        b: 'Incorrect. Shrinking to a Single-AZ db.t3.micro destroys performance and high availability for a heavy production cluster.',
-        c: 'Incorrect. Aurora storage auto-scales on demand and cannot be turned off to stop query I/O fees.',
-        d: 'Incorrect. Adding read replicas adds compute charges without removing Aurora Standard I/O request charges.',
+        b: 'Incorrect. Adding read replicas increases compute charges without removing Aurora Standard per-million I/O request fees.',
+        c: 'Incorrect. Moving an analytics-heavy 24/7 production cluster to a Single-AZ burstable instance degrades performance and availability.',
+        d: 'Incorrect. RDS Proxy reduces connection overhead on DB memory/CPU but does not eliminate storage I/O request charges from analytics queries.',
       },
       examClues: [
         '24/7 Aurora cluster where I/O request charges are 45% of total Aurora bill',
@@ -243,19 +243,19 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Use Amazon Redshift Serverless, paying per-second RPU capacity only when queries execute and zero compute when idle.',
+        text: 'Migrate the 4 TB data warehouse to Amazon Redshift Serverless with managed storage.',
       },
       {
         id: 'b',
-        text: 'Provision a 4-node Redshift RA3.4xlarge cluster running On-Demand 24/7.',
+        text: 'Provision a 4-node Amazon Redshift RA3.4xlarge cluster and purchase 1-year All Upfront Reserved Nodes.',
       },
       {
         id: 'c',
-        text: 'Purchase 3-year All Upfront Reserved Nodes for a 4-hour/week workload.',
+        text: 'Run a provisioned Amazon Redshift RA3.xlplus cluster with custom AWS Lambda scripts to pause and resume it.',
       },
       {
         id: 'd',
-        text: 'Run the 4 TB OLAP SQL aggregations inside Amazon DynamoDB On-Demand.',
+        text: 'Export the 4 TB tables to Amazon DynamoDB On-Demand and execute weekly aggregations via Scan operations.',
       },
     ],
     correctOptionIds: ['a'],
@@ -264,9 +264,9 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
         'Amazon Redshift Serverless automatically provisions and scales Redshift Processing Units (RPUs) when queries arrive and stops compute billing when idle—paying only per-second for active query execution plus managed storage.',
       optionBreakdown: {
         a: 'Correct. Redshift Serverless eliminates 164 hours/week of idle cluster billing automatically.',
-        b: 'Incorrect. 24/7 On-Demand RA3 nodes charge for 164 idle hours every week.',
-        c: 'Incorrect. 3-year reservations make sense for steady 24/7 utilization, not 4 hours/week.',
-        d: 'Incorrect. DynamoDB is a key-value NoSQL store, unsuitable and costly for 4 TB OLAP SQL warehouse joins.',
+        b: 'Incorrect. Reserved Nodes reduce hourly rates for 24/7 clusters but still cost far more than serverless for 4 hours/week.',
+        c: 'Incorrect. Custom Lambda pause/resume scripts violate the zero-script requirement, whereas Redshift Serverless handles scaling automatically.',
+        d: 'Incorrect. DynamoDB is a key-value NoSQL store, unsuitable and prohibitively expensive for 4 TB OLAP SQL warehouse aggregations.',
       },
       examClues: [
         '4 TB Redshift queries running only 4 hours every Friday',
@@ -288,19 +288,19 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Configure the ECS service capacity provider strategy to run tasks on AWS Fargate Spot.',
+        text: 'Configure the Amazon ECS service capacity provider strategy to use FARGATE_SPOT.',
       },
       {
         id: 'b',
-        text: 'Switch ECS tasks to EC2 Dedicated Hosts.',
+        text: 'Switch the ECS cluster capacity provider to an Amazon EC2 Auto Scaling group running Spot Instances.',
       },
       {
         id: 'c',
-        text: 'Double Fargate vCPU and memory allocations per task.',
+        text: 'Purchase 1-year EC2 Instance Savings Plans and apply them to the standard FARGATE capacity provider.',
       },
       {
         id: 'd',
-        text: 'Keep 100% On-Demand Fargate capacity running continuously at idle.',
+        text: 'Enable ECS Service Auto Scaling with target tracking and keep 100% tasks on standard Fargate On-Demand.',
       },
     ],
     correctOptionIds: ['a'],
@@ -309,9 +309,9 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
         'AWS Fargate Spot runs interruptible ECS tasks on spare serverless Fargate capacity at up to a 70% discount over standard On-Demand Fargate, issuing a 2-minute SIGTERM warning prior to reclamation—with zero EC2 hosts to manage.',
       optionBreakdown: {
         a: 'Correct. Fargate Spot cuts serverless container compute costs by up to 70% for fault-tolerant checkpointed tasks.',
-        b: 'Incorrect. Dedicated Hosts are expensive EC2 servers and violate the no-EC2-management preference.',
-        c: 'Incorrect. Over-allocating vCPU/RAM increases Fargate billing.',
-        d: 'Incorrect. Idle On-Demand Fargate capacity wastes compute spend.',
+        b: 'Incorrect. Switching to an EC2 Auto Scaling group requires managing EC2 worker instances, violating the serverless Fargate requirement.',
+        c: 'Incorrect. EC2 Instance Savings Plans do not cover AWS Fargate (only Compute Savings Plans do), and Spot offers deeper discounts for interruptible tasks.',
+        d: 'Incorrect. Scaling On-Demand Fargate capacity adjusts task count but misses up to 70% Spot compute discounts.',
       },
       examClues: [
         'Fault-tolerant 3-minute ECS Fargate tasks tolerating 2-minute interruption',
@@ -333,19 +333,19 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Change the CloudFront distribution Price Class from Price Class All to Price Class 100 (North America and Europe edge locations only).',
+        text: 'Set the CloudFront distribution price class to Price Class 100 (North America and Europe).',
       },
       {
         id: 'b',
-        text: 'Disable CloudFront and serve all assets directly from EC2 over an Internet Gateway.',
+        text: 'Keep Price Class All and enable Amazon CloudFront Real-Time Logs delivered to Kinesis Data Streams.',
       },
       {
         id: 'c',
-        text: 'Enable S3 Transfer Acceleration for all static image GET requests.',
+        text: 'Remove CloudFront and serve all static articles and images directly from an Application Load Balancer.',
       },
       {
         id: 'd',
-        text: 'Enable CloudFront Real-Time Logs to S3 on every edge request.',
+        text: 'Change the CloudFront distribution price class to Price Class 200 to include Asia-Pacific edge locations.',
       },
     ],
     correctOptionIds: ['a'],
@@ -354,9 +354,9 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
         'Amazon CloudFront Price Class 100 restricts edge delivery to the lowest-cost North America and Europe edge locations (routing distant requests there instead of expensive South America/Australia/Asia edges), cutting CloudFront delivery bills for regional US/EU audiences.',
       optionBreakdown: {
         a: 'Correct. Price Class 100 uses only North America and Europe edges, matching the regional audience at lowest CloudFront cost.',
-        b: 'Incorrect. Serving directly from EC2 incurs higher EC2 internet egress charges and removes edge caching.',
-        c: 'Incorrect. Transfer Acceleration adds per-GB fees on top of S3 transfers.',
-        d: 'Incorrect. Real-Time Logs add extra per-million-log-line charges.',
+        b: 'Incorrect. Keeping Price Class All retains high-cost global edge billing, and Real-Time Logs add extra per-million log charges.',
+        c: 'Incorrect. Removing CloudFront eliminates edge caching and incurs higher EC2/ALB internet egress charges.',
+        d: 'Incorrect. Price Class 200 still includes higher-cost Asia-Pacific and Middle East edges that the regional US/Europe audience does not need.',
       },
       examClues: [
         'Readers strictly in US, Canada, and Western Europe',
@@ -378,19 +378,19 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Place all 40 transient batch compute nodes inside a single Availability Zone (using a Cluster Placement Group) while keeping final checkpoints durable in Amazon S3.',
+        text: 'Launch all 40 transient batch nodes in one Availability Zone using an EC2 Cluster Placement Group.',
       },
       {
         id: 'b',
-        text: 'Route all inter-node shuffle traffic through a NAT Gateway inside each AZ.',
+        text: 'Route inter-node shuffle traffic through VPC Interface Endpoints across the three Availability Zones.',
       },
       {
         id: 'c',
-        text: 'Assign public Elastic IPs to every node and communicate over public DNS names.',
+        text: 'Assign Elastic IP addresses to each compute node and configure shuffle traffic over public DNS endpoints.',
       },
       {
         id: 'd',
-        text: 'Replicate the shuffle nodes across three different AWS Regions.',
+        text: 'Keep nodes across three AZs and route shuffle traffic through a centralized Transit Gateway attachment.',
       },
     ],
     correctOptionIds: ['a'],
@@ -399,9 +399,9 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
         'Private-IP EC2-to-EC2 data transfer within the same Availability Zone is free ($0/GB), whereas cross-AZ traffic inside the same Region costs $0.01/GB out + $0.01/GB in. Running transient S3-checkpointed batch clusters in one AZ eliminates 150 TB/day of cross-AZ transfer bills.',
       optionBreakdown: {
         a: 'Correct. Same-AZ private-IP EC2 traffic is free ($0/GB), eliminating cross-AZ shuffle fees.',
-        b: 'Incorrect. Routing through NAT Gateways adds $0.045/GB processing fees on top of cross-AZ charges.',
-        c: 'Incorrect. Public IP communication charges regional/public data transfer fees even within the same AZ!',
-        d: 'Incorrect. Inter-Region transfer costs even more ($0.02+/GB) and increases shuffle latency.',
+        b: 'Incorrect. Interface Endpoints incur per-GB processing charges and do not eliminate cross-AZ data transfer fees.',
+        c: 'Incorrect. Communicating over public IPs/DNS charges regional/public data transfer fees even within the same AZ.',
+        d: 'Incorrect. Transit Gateway adds per-GB data processing fees on top of cross-AZ transfer costs.',
       },
       examClues: [
         '150 TB/day shuffle traffic between 40 EC2 nodes across three AZs',
@@ -424,19 +424,19 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable AWS Cost Anomaly Detection with an SNS alert subscription linked to email or AWS Chatbot (Slack).',
+        text: 'Configure AWS Cost Anomaly Detection monitors with Amazon SNS subscriptions routed to email and AWS Chatbot.',
       },
       {
         id: 'b',
-        text: 'Wait for the end-of-month PDF invoice in AWS Billing Console.',
+        text: 'Create static monthly AWS Budgets fixed-dollar alarms manually for every service across every account.',
       },
       {
         id: 'c',
-        text: 'Configure Amazon Macie to detect unexpected AWS billing anomalies.',
+        text: 'Configure Amazon Macie discovery jobs with EventBridge alerts to monitor S3 billing spikes.',
       },
       {
         id: 'd',
-        text: 'Set a single annual AWS Budget across the whole organization.',
+        text: 'Configure AWS Cost and Usage Report delivery to Amazon S3 and inspect monthly PDF invoices.',
       },
     ],
     correctOptionIds: ['a'],
@@ -445,9 +445,9 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
         'AWS Cost Anomaly Detection is a free ML-powered service that continuously evaluates daily spend patterns per AWS service, linked account, or cost category and sends immediate alerts (including root-cause service/account attribution) when abnormal spikes occur.',
       optionBreakdown: {
         a: 'Correct. Cost Anomaly Detection uses ML baselines at zero extra cost to catch unexpected spend spikes early with root-cause attribution.',
-        b: 'Incorrect. Monthly invoices arrive weeks after runaway spend occurs.',
-        c: 'Incorrect. Macie inspects S3 objects for PII, not AWS billing spend spikes.',
-        d: 'Incorrect. A single annual budget alert triggers way too late to catch a Friday-night $14k runaway loop.',
+        b: 'Incorrect. Static AWS Budgets require maintaining manual dollar thresholds and do not learn per-service daily ML spend baselines.',
+        c: 'Incorrect. Macie inspects S3 objects for sensitive data and does not monitor AWS billing spend baselines or Lambda runaways.',
+        d: 'Incorrect. Delivering CUR files and checking monthly invoices provides no automated ML anomaly alerting within hours of a spike.',
       },
       examClues: [
         'Unexpected Friday-night runaway spend spike',
@@ -469,19 +469,19 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Use AWS Billing Conductor to create billing groups with custom pricing rules, credits, and pro forma Cost and Usage Reports.',
+        text: 'Configure AWS Billing Conductor billing groups with custom pricing rules for pro forma client billing.',
       },
       {
         id: 'b',
-        text: 'Split all 30 client accounts out of AWS Organizations so volume discounts are lost.',
+        text: 'Remove all 30 client accounts from AWS Organizations so each account generates an isolated retail AWS bill.',
       },
       {
         id: 'c',
-        text: 'Use AWS Compute Optimizer to apply custom client contract markups.',
+        text: 'Activate user-defined Cost Allocation Tags across all 30 accounts and apply custom markups in AWS Cost Explorer.',
       },
       {
         id: 'd',
-        text: 'Enable S3 Requester Pays on the management account CUR bucket.',
+        text: 'Enable AWS Compute Optimizer across the Organization to generate client-specific pro forma rate cards.',
       },
     ],
     correctOptionIds: ['a'],
@@ -490,9 +490,9 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
         'AWS Billing Conductor lets organizations and MSPs group member accounts into billing groups and apply custom pricing rules (markups, discounts, custom rates, and credit distribution) to produce accurate pro forma customer/department chargeback views while preserving consolidated billing discounts.',
       optionBreakdown: {
         a: 'Correct. AWS Billing Conductor generates custom pro forma rate cards and chargeback views per billing group.',
-        b: 'Incorrect. Leaving AWS Organizations destroys enterprise volume-tier discounts and centralized governance.',
-        c: 'Incorrect. Compute Optimizer handles resource rightsizing, not custom MSP billing markups.',
-        d: 'Incorrect. S3 Requester Pays charges S3 API callers for bucket requests; it does not compute pro forma cloud billing rates.',
+        b: 'Incorrect. Leaving AWS Organizations forfeits enterprise volume-tier discounts and centralized governance, and still lacks custom MSP markups.',
+        c: 'Incorrect. Cost Allocation Tags and Cost Explorer display actual AWS costs and cannot apply custom MSP markups or pro forma rate cards.',
+        d: 'Incorrect. Compute Optimizer provides resource rightsizing recommendations, not custom MSP billing markups or pro forma CURs.',
       },
       examClues: [
         'MSP hosting 30 client accounts in one AWS Organization',
@@ -514,19 +514,19 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Combine all four accounts into a single AWS Organization with Consolidated Billing enabled (and RIs/Savings Plans sharing turned on).',
+        text: 'Join all four accounts into one AWS Organization with Consolidated Billing and discount sharing enabled.',
       },
       {
         id: 'b',
-        text: 'Migrate all four business units’ workloads manually into one single shared AWS account.',
+        text: 'Migrate all workloads from the four business unit accounts into a single shared production AWS account.',
       },
       {
         id: 'c',
-        text: 'Use AWS Direct Connect to share EC2 Reserved Instances across unlinked accounts.',
+        text: 'Use AWS Resource Access Manager (RAM) to share Reserved Instances across unlinked accounts.',
       },
       {
         id: 'd',
-        text: 'Enable AWS Budgets across four independent unlinked accounts.',
+        text: 'Configure AWS Budgets and AWS Cost Explorer linked dashboards across the four independent accounts.',
       },
     ],
     correctOptionIds: ['a'],
@@ -536,8 +536,8 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Consolidated Billing pools usage tiers and shares RI/Savings Plan discounts across member accounts automatically.',
         b: 'Incorrect. Merging four business units into one account destroys security isolation and blast-radius boundaries.',
-        c: 'Incorrect. Direct Connect is network fiber and has no effect on billing commitment sharing.',
-        d: 'Incorrect. Budgets monitors spend; it does not pool volume discounts or share RIs across unlinked accounts.',
+        c: 'Incorrect. AWS RAM shares network and infrastructure resources like subnets and Transit Gateways, not Reserved Instances or billing tiers.',
+        d: 'Incorrect. Budgets and Cost Explorer monitor spend but do not pool volume discounts or share RI/Savings Plan discounts across unlinked accounts.',
       },
       examClues: [
         'Four separate AWS accounts missing volume tier discounts',
@@ -559,23 +559,23 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Use Amazon EventBridge Scheduler (calling RDS StopDBInstance / StartDBInstance APIs) to stop the dev/QA RDS instances at 19:00 and start them at 08:45 weekdays.',
+        text: 'Schedule Amazon EventBridge Scheduler to stop the RDS instances at 19:00 and start them at 08:45 weekdays.',
       },
       {
         id: 'b',
-        text: 'Evaluate migrating intermittent dev/QA PostgreSQL databases to Amazon Aurora Serverless v2 with 0 ACU scale-to-zero.',
+        text: 'Migrate intermittent dev and QA PostgreSQL databases to Amazon Aurora Serverless v2 with 0 ACU minimum.',
       },
       {
         id: 'c',
-        text: 'Purchase 3-year All Upfront Reserved Instances for databases that only run 50 hours/week.',
+        text: 'Purchase 3-year All Upfront Reserved Instances for all 15 RDS PostgreSQL instances running 50 hours per week.',
       },
       {
         id: 'd',
-        text: 'Enable Multi-AZ DB Clusters on all 15 idle QA databases.',
+        text: 'Convert the 15 development and QA PostgreSQL instances into Multi-AZ DB Clusters with two readable standbys.',
       },
       {
         id: 'e',
-        text: 'Delete the RDS instances every Friday night and recreate empty schemas on Monday.',
+        text: 'Replace Amazon RDS with Amazon DynamoDB Global Tables and reload relational schemas every Monday morning.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -585,9 +585,9 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Automated EventBridge Scheduler stop/start eliminates ~70% of idle night/weekend RDS compute hours.',
         b: 'Correct. Aurora Serverless v2 scale-to-zero handles irregular idle times automatically with zero cron schedules.',
-        c: 'Incorrect. Reserved Instances make sense for 24/7 utilization; paying 24/7 RI rates for a 30%-utilized dev DB costs more than stopping it.',
-        d: 'Incorrect. Multi-AZ DB Clusters triple instance count and cost on QA databases.',
-        e: 'Incorrect. Deleting databases loses QA test data and adds manual recreation overhead.',
+        c: 'Incorrect. Paying 24/7 Reserved Instance rates for databases used only ~30% of the week costs more than stopping them overnight and weekends.',
+        d: 'Incorrect. Multi-AZ DB Clusters deploy three continuous DB instances per cluster, tripling compute spend on idle QA environments.',
+        e: 'Incorrect. DynamoDB is NoSQL rather than PostgreSQL, and dropping/reloading schemas loses QA data and adds operational overhead.',
       },
       examClues: [
         '15 dev/QA RDS instances idle nights and weekends',
@@ -610,19 +610,19 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'AWS Trusted Advisor Cost Optimization checks.',
+        text: 'Inspect the Cost Optimization pillar checks in AWS Trusted Advisor for the Business Support account.',
       },
       {
         id: 'b',
-        text: 'Amazon GuardDuty findings.',
+        text: 'Enable Amazon GuardDuty threat detection findings across all AWS Regions in the account.',
       },
       {
         id: 'c',
-        text: 'AWS Artifact compliance reports.',
+        text: 'Run AWS Compute Optimizer across the account to flag idle Elastic Load Balancers and unassociated Elastic IPs.',
       },
       {
         id: 'd',
-        text: 'AWS CloudTrail event history.',
+        text: 'Query AWS CloudTrail event history for DescribeLoadBalancers and DescribeAddresses API calls.',
       },
     ],
     correctOptionIds: ['a'],
@@ -632,7 +632,7 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Trusted Advisor Cost Optimization directly flags idle ELBs, unassociated EIPs, and low-utilization EC2/RDS.',
         b: 'Incorrect. GuardDuty detects security threats, not idle load balancers or unassociated EIPs.',
-        c: 'Incorrect. AWS Artifact hosts compliance audit documents (SOC/ISO/PCI).',
+        c: 'Incorrect. Compute Optimizer evaluates EC2, EBS, ECS, Lambda, and RDS sizing, but does not flag idle ELBs or unassociated Elastic IPs.',
         d: 'Incorrect. CloudTrail logs API call history rather than summarizing idle resource cost checks.',
       },
       examClues: [
@@ -655,19 +655,19 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Create the log groups using the CloudWatch Logs Infrequent Access (IA) log class.',
+        text: 'Configure the compliance and VPC Flow Log groups using the CloudWatch Logs Infrequent Access class.',
       },
       {
         id: 'b',
-        text: 'Keep the Standard log class and shorten retention to 1 day.',
+        text: 'Keep the Standard log class and configure a 1-day CloudWatch Logs retention policy on all audit log groups.',
       },
       {
         id: 'c',
-        text: 'Stop sending VPC Flow Logs and compliance logs entirely.',
+        text: 'Keep the Standard log class and attach Amazon Kinesis Data Firehose subscription filters to archive logs.',
       },
       {
         id: 'd',
-        text: 'Write logs onto EBS io2 Block Express volumes attached to every EC2 node.',
+        text: 'Write all 5 TB of daily compliance logs directly onto EBS io2 Block Express volumes attached to EC2 instances.',
       },
     ],
     correctOptionIds: ['a'],
@@ -677,7 +677,7 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. CloudWatch Logs Infrequent Access cuts log ingestion costs by 50% for audit/compliance logs queried only ad hoc.',
         b: 'Incorrect. 1-day retention violates the 1-year compliance requirement.',
-        c: 'Incorrect. Dropping audit logs violates security compliance.',
+        c: 'Incorrect. Using the Standard log class with subscription filters still pays full Standard ingestion pricing and adds Firehose delivery costs.',
         d: 'Incorrect. Storing logs on io2 Block Express costs far more and lacks centralized retention/querying.',
       },
       examClues: [
@@ -701,19 +701,19 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Switch the Lambda functions’ instruction set architecture from x86_64 to arm64 (AWS Graviton2).',
+        text: 'Change the Lambda function instruction set architecture from x86_64 to arm64 (AWS Graviton2).',
       },
       {
         id: 'b',
-        text: 'Enable Provisioned Concurrency at 500 warm containers 24/7.',
+        text: 'Configure Lambda Provisioned Concurrency across 500 execution environments running continuously 24/7.',
       },
       {
         id: 'c',
-        text: 'Deploy all Lambda functions inside a VPC with two NAT Gateways when no VPC access is needed.',
+        text: 'Attach the Lambda functions to private VPC subnets with two NAT Gateways for outbound API calls.',
       },
       {
         id: 'd',
-        text: 'Store function code inside Amazon EFS instead of Lambda deployment packages.',
+        text: 'Mount an Amazon EFS file system to the Lambda functions to load Node.js and Python dependencies.',
       },
     ],
     correctOptionIds: ['a'],
@@ -746,23 +746,23 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Move the Iceberg datasets into Amazon S3 Tables so automated snapshot expiration and unreferenced-file cleanup remove orphaned Parquet bytes.',
+        text: 'Migrate the Iceberg tables to Amazon S3 Tables with automated table maintenance enabled.',
       },
       {
         id: 'b',
-        text: 'Move the low-QPS vector embeddings into Amazon S3 Vectors to pay only for S3 vector storage and queries instead of 24/7 RAM nodes.',
+        text: 'Migrate the low-QPS vector embeddings from the memory cluster to Amazon S3 Vectors.',
       },
       {
         id: 'c',
-        text: 'Store the orphan Parquet files inside Amazon EBS io2 Block Express.',
+        text: 'Move the unreferenced orphan Parquet files onto Amazon EBS io2 Block Express volumes attached to Spark nodes.',
       },
       {
         id: 'd',
-        text: 'Double the OpenSearch memory nodes and disable S3 Lifecycle.',
+        text: 'Scale the OpenSearch vector cluster to larger memory nodes and disable S3 Lifecycle expiration rules.',
       },
       {
         id: 'e',
-        text: 'Move the live vector index to S3 Glacier Deep Archive.',
+        text: 'Transition the live semantic vector index objects directly into Amazon S3 Glacier Deep Archive.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -797,19 +797,19 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable DynamoDB Time to Live (TTL) on a numeric epoch-timestamp expiration attribute so DynamoDB deletes expired items automatically in the background for free.',
+        text: 'Enable Amazon DynamoDB Time to Live (TTL) on a numeric epoch-timestamp expiration attribute.',
       },
       {
         id: 'b',
-        text: 'Increase provisioned WCUs to absorb the nightly 5 million BatchWriteItem deletes faster.',
+        text: 'Switch the DynamoDB table to Provisioned capacity mode with Auto Scaling to handle nightly BatchWriteItem deletes.',
       },
       {
         id: 'c',
-        text: 'Enable DynamoDB Global Tables to spread the deletes across three Regions.',
+        text: 'Enable Amazon DynamoDB Global Tables across three AWS Regions to distribute the nightly delete throughput.',
       },
       {
         id: 'd',
-        text: 'Move session items to RDS Multi-AZ and run DELETE * nightly.',
+        text: 'Migrate the session table to an Amazon RDS Multi-AZ PostgreSQL instance and run nightly SQL DELETE jobs.',
       },
     ],
     correctOptionIds: ['a'],
@@ -818,7 +818,7 @@ export const DOMAIN_4_EXTRA_QUESTIONS: Question[] = [
         'Amazon DynamoDB Time to Live (TTL) automatically deletes expired items in the background (typically within 48 hours of expiration) using zero Write Capacity Units (WCUs) and zero Lambda code—and note that expired items can be filtered out in application queries immediately.',
       optionBreakdown: {
         a: 'Correct. DynamoDB TTL purges expired items automatically at zero WCU cost with zero maintenance scripts.',
-        b: 'Incorrect. BatchWriteItem deletes consume full WCUs and cost extra money.',
+        b: 'Incorrect. Provisioned Auto Scaling still consumes and bills WCUs for every BatchWriteItem delete issued by the nightly Lambda.',
         c: 'Incorrect. Global Tables replicate writes across Regions, increasing WCU and storage spend.',
         d: 'Incorrect. Migrating to RDS Multi-AZ adds continuous instance charges for simple ephemeral key-value sessions.',
       },

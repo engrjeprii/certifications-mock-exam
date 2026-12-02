@@ -79,4 +79,46 @@ describe('VERIFIED_QUESTIONS bank integrity', () => {
       }
     }
   });
+
+  it('prevents option-length giveaway bias across the verified bank', () => {
+    let longestIsCorrectCount = 0;
+    let totalCorrectAvg = 0;
+    let totalWrongAvg = 0;
+
+    for (const q of VERIFIED_QUESTIONS) {
+      const correctSet = new Set(q.correctOptionIds);
+      const correctLengths = q.options
+        .filter((o) => correctSet.has(o.id))
+        .map((o) => o.text.trim().length);
+      const wrongLengths = q.options
+        .filter((o) => !correctSet.has(o.id))
+        .map((o) => o.text.trim().length);
+
+      const avgCorrect =
+        correctLengths.reduce((sum, len) => sum + len, 0) /
+        correctLengths.length;
+      const avgWrong =
+        wrongLengths.reduce((sum, len) => sum + len, 0) / wrongLengths.length;
+
+      totalCorrectAvg += avgCorrect;
+      totalWrongAvg += avgWrong;
+
+      expect(avgCorrect).toBeLessThanOrEqual(avgWrong * 1.45);
+
+      const maxLen = Math.max(...q.options.map((o) => o.text.trim().length));
+      if (correctLengths.some((len) => len === maxLen)) {
+        longestIsCorrectCount++;
+      }
+    }
+
+    const overallCorrectAvg = totalCorrectAvg / VERIFIED_QUESTIONS.length;
+    const overallWrongAvg = totalWrongAvg / VERIFIED_QUESTIONS.length;
+
+    expect(longestIsCorrectCount / VERIFIED_QUESTIONS.length).toBeLessThanOrEqual(
+      0.4,
+    );
+    expect(
+      Math.abs(overallCorrectAvg - overallWrongAvg) / overallWrongAvg,
+    ).toBeLessThanOrEqual(0.15);
+  });
 });

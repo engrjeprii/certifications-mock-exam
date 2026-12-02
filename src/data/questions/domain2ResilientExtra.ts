@@ -12,23 +12,23 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable BisectBatchOnFunctionError on the Lambda Kinesis Event Source Mapping so Lambda splits failing batches in half to isolate the poison record.',
+        text: 'Enable BisectBatchOnFunctionError on the Lambda Kinesis Event Source Mapping.',
       },
       {
         id: 'b',
-        text: 'Configure MaximumRetryAttempts and an OnFailure destination (Amazon SQS or SNS) on the Event Source Mapping to quarantine unprocessable records.',
+        text: 'Configure MaximumRetryAttempts and an OnFailure SQS/SNS destination on the Event Source Mapping.',
       },
       {
         id: 'c',
-        text: 'Increase the Lambda timeout to 15 minutes so the malformed JSON retries longer.',
+        text: 'Increase the Lambda timeout to 15 minutes and set BatchSize to 1000 on the Event Source Mapping.',
       },
       {
         id: 'd',
-        text: 'Disable Kinesis shard iterators whenever an exception is thrown.',
+        text: 'Attach an Amazon SQS Dead-Letter Queue directly to the Lambda function asynchronous DLQ configuration.',
       },
       {
         id: 'e',
-        text: 'Set Kinesis retention to 24 hours so failing batches expire faster.',
+        text: 'Reduce Kinesis Data Stream retention to 24 hours and set ParallelizationFactor to 10 on the mapping.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -38,9 +38,9 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Bisecting failing batches isolates single bad records without blocking neighboring valid records.',
         b: 'Correct. Capping retries and routing failed batches to an SQS/SNS OnFailure destination prevents infinite shard stalls.',
-        c: 'Incorrect. Longer timeouts do not fix malformed JSON payloads and waste compute.',
-        d: 'Incorrect. Stopping the shard iterator halts all stream processing.',
-        e: 'Incorrect. Shortening retention loses data silently rather than quarantining bad records for inspection.',
+        c: 'Incorrect. Longer timeouts and larger batches do not fix malformed JSON payloads and increase wasted retries.',
+        d: 'Incorrect. Lambda function-level DeadLetterConfig applies only to asynchronous invocations, not Kinesis Event Source Mapping stream polls.',
+        e: 'Incorrect. Shortening retention loses data silently rather than quarantining bad records, and ParallelizationFactor still stalls on the failing shard sub-partition.',
       },
       examClues: [
         'Lambda consuming batches of 50 events from Kinesis Data Stream',
@@ -67,7 +67,7 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
       },
       {
         id: 'b',
-        text: 'Increase the queue VisibilityTimeout above 3 minutes (or extend it dynamically via ChangeMessageVisibility heartbeats).',
+        text: 'Increase VisibilityTimeout above 3 minutes or extend it with ChangeMessageVisibility.',
       },
       {
         id: 'c',
@@ -75,11 +75,11 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
       },
       {
         id: 'd',
-        text: 'Convert the queue to Amazon SNS to hold messages until workers call DeleteMessage.',
+        text: 'Replace the SQS queue with an Amazon SNS topic configured with a 20-second delivery delay.',
       },
       {
         id: 'e',
-        text: 'Enable MessageRetentionPeriod of 60 seconds so idle messages vanish overnight.',
+        text: 'Set the SQS queue MessageRetentionPeriod to 60 seconds and configure a 5-second DelaySeconds.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -90,8 +90,8 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. Long polling (up to 20 seconds) cuts empty receives and reduces SQS API costs.',
         b: 'Correct. Setting VisibilityTimeout greater than job execution time stops duplicate in-flight delivery.',
         c: 'Incorrect. WaitTimeSeconds=0 forces short polling (more empty receives) and 5s visibility timeout makes duplicates worse.',
-        d: 'Incorrect. SNS is push pub/sub and does not support pull-based worker VisibilityTimeout.',
-        e: 'Incorrect. Deleting messages after 60 seconds causes data loss.',
+        d: 'Incorrect. SNS is push pub/sub and does not support pull-based worker polling or VisibilityTimeout.',
+        e: 'Incorrect. Deleting messages after 60 seconds causes data loss and DelaySeconds only delays initial delivery.',
       },
       examClues: [
         'Millions of empty ReceiveMessage calls overnight',
@@ -114,19 +114,19 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon MQ configured as an Active/Standby broker deployment across two Availability Zones.',
+        text: 'Deploy Amazon MQ as an Active/Standby broker across two Availability Zones.',
       },
       {
         id: 'b',
-        text: 'Amazon SQS FIFO with an Amazon API Gateway WebSocket adapter.',
+        text: 'Deploy Amazon SQS FIFO queues fronted by an Amazon API Gateway WebSocket API adapter.',
       },
       {
         id: 'c',
-        text: 'Amazon EventBridge Event Bus with custom JMS schemas.',
+        text: 'Configure an Amazon EventBridge Event Bus with custom JMS and AMQP event schemas.',
       },
       {
         id: 'd',
-        text: 'Amazon Kinesis Data Streams On-Demand.',
+        text: 'Deploy Amazon Kinesis Data Streams in On-Demand mode with Enhanced Fan-Out consumers.',
       },
     ],
     correctOptionIds: ['a'],
@@ -160,19 +160,19 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon Managed Streaming for Apache Kafka (Amazon MSK) deployed across three Availability Zones with MSK Replicator for cross-Region DR.',
+        text: 'Deploy Amazon MSK across three Availability Zones with MSK Replicator for cross-Region DR.',
       },
       {
         id: 'b',
-        text: 'Amazon SQS Standard queues paired with EventBridge.',
+        text: 'Migrate Kafka topics to Amazon SQS Standard queues paired with Amazon EventBridge Event Bus rules.',
       },
       {
         id: 'c',
-        text: 'Amazon Kinesis Data Firehose writing directly to S3.',
+        text: 'Replace the Kafka clusters with Amazon Data Firehose delivering streaming records directly to S3.',
       },
       {
         id: 'd',
-        text: 'Amazon MQ for RabbitMQ.',
+        text: 'Deploy an Amazon MQ for RabbitMQ cluster deployment across three Availability Zones with federation.',
       },
     ],
     correctOptionIds: ['a'],
@@ -209,15 +209,15 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
       },
       {
         id: 'b',
-        text: 'Fix the stream at 2 provisioned shards and run a weekly cron check.',
+        text: 'Keep the Kinesis stream in Provisioned mode with 2 shards and run a weekly resize check.',
       },
       {
         id: 'c',
-        text: 'Replace Kinesis Data Streams with a Single-AZ RDS PostgreSQL table.',
+        text: 'Enable Kinesis Enhanced Fan-Out for consumers while keeping 2 provisioned stream shards.',
       },
       {
         id: 'd',
-        text: 'Add an Application Load Balancer in front of the Kinesis shards.',
+        text: 'Place an Application Load Balancer in front of the Kinesis Data Stream producer endpoints.',
       },
     ],
     correctOptionIds: ['a'],
@@ -227,7 +227,7 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Kinesis On-Demand scales shards automatically in response to sudden streaming spikes.',
         b: 'Incorrect. 2 provisioned shards cap at 2 MB/s write throughput and guarantee throttling during a 150 MB/s surge.',
-        c: 'Incorrect. Single-AZ RDS cannot ingest 150 MB/s of unordered clickstream events cleanly and lacks HA.',
+        c: 'Incorrect. Enhanced Fan-Out provides dedicated read throughput per consumer, not additional write ingestion capacity beyond the 2 shards.',
         d: 'Incorrect. ALBs do not manage or scale Kinesis shard throughput.',
       },
       examClues: [
@@ -251,19 +251,19 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable DynamoDB Point-in-Time Recovery (PITR) and restore the table to the timestamp just prior to the buggy script.',
+        text: 'Enable DynamoDB Point-in-Time Recovery (PITR) and restore to a pre-script timestamp.',
       },
       {
         id: 'b',
-        text: 'Rely on weekly manual on-demand DynamoDB backups.',
+        text: 'Configure weekly AWS Backup scheduled snapshots of the DynamoDB table to an archive vault.',
       },
       {
         id: 'c',
-        text: 'Enable DynamoDB Time to Live (TTL) set to 35 days.',
+        text: 'Enable DynamoDB Time to Live (TTL) with a 35-day attribute and DynamoDB Streams enabled.',
       },
       {
         id: 'd',
-        text: 'Configure DynamoDB DAX to roll back deleted items.',
+        text: 'Deploy an Amazon DynamoDB Accelerator (DAX) cluster with a 35-day item TTL cache policy.',
       },
     ],
     correctOptionIds: ['a'],
@@ -296,19 +296,19 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Use Amazon Aurora Backtrack (when enabled on Aurora MySQL) to rewind the existing cluster in-place to a prior timestamp within seconds.',
+        text: 'Use Amazon Aurora Backtrack on the Aurora MySQL cluster to rewind it in-place by 10 minutes.',
       },
       {
         id: 'b',
-        text: 'Use Amazon RDS Multi-AZ standby promotion to undo the SQL UPDATE.',
+        text: 'Force an immediate failover to an Aurora MySQL reader instance to revert the executed UPDATE.',
       },
       {
         id: 'c',
-        text: 'Restore a 10 TB snapshot to a new RDS instance and copy rows over via mysqldump.',
+        text: 'Restore the latest 10 TB Aurora snapshot to a new DB cluster and update application endpoints.',
       },
       {
         id: 'd',
-        text: 'Enable Aurora Read Replicas to automatically reject UPDATEs without WHERE clauses.',
+        text: 'Create an Aurora Clone from the current cluster state and point clients to the cloned cluster.',
       },
     ],
     correctOptionIds: ['a'],
@@ -317,9 +317,9 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
         'Amazon Aurora Backtrack (available on Aurora MySQL) rewinds an existing cluster in-place to a specific point in time (up to a configured 72-hour window) in seconds—without provisioning a new cluster or changing endpoints.',
       optionBreakdown: {
         a: 'Correct. Aurora Backtrack rewinds the existing Aurora MySQL cluster in-place in seconds with no new cluster restore needed.',
-        b: 'Incorrect. Multi-AZ failover/promotion replicates the committed UPDATE to the standby too; it does not rewind logical data mistakes.',
-        c: 'Incorrect. Restoring and copying 10 TB takes far longer and creates a separate cluster endpoint.',
-        d: 'Incorrect. Read Replicas serve read traffic; they do not intercept or roll back writer DML mistakes.',
+        b: 'Incorrect. Aurora readers share the same cluster storage volume as the writer, so promoting a reader still contains the committed UPDATE.',
+        c: 'Incorrect. Restoring a 10 TB snapshot creates a new cluster and takes far too long compared to in-place Backtrack.',
+        d: 'Incorrect. Cloning from the current cluster state copies the unwanted UPDATE and creates a separate cluster endpoint.',
       },
       examClues: [
         'Accidental UPDATE without WHERE clause on 10 TB Aurora MySQL',
@@ -345,15 +345,15 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
       },
       {
         id: 'b',
-        text: 'Point the destructive QA migration tests directly at an Aurora Read Replica.',
+        text: 'Configure an Aurora Auto Scaling read replica endpoint and run QA schema migrations against it.',
       },
       {
         id: 'c',
-        text: 'Export the 15 TB database to CSV files in S3 and import them via pg_restore daily.',
+        text: 'Export the 15 TB Aurora cluster daily to Amazon S3 CSV files and import them via pg_restore.',
       },
       {
         id: 'd',
-        text: 'Attach the production EBS volume simultaneously to a second RDS instance.',
+        text: 'Restore an automated Aurora snapshot into a new 15 TB Aurora PostgreSQL cluster each afternoon.',
       },
     ],
     correctOptionIds: ['a'],
@@ -364,7 +364,7 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. Aurora Cloning spins up an isolated writable cluster in minutes using copy-on-write without duplicating 15 TB of storage.',
         b: 'Incorrect. Aurora Read Replicas are read-only and cannot run destructive schema-migration writes.',
         c: 'Incorrect. Exporting/importing 15 TB of CSVs takes many hours and duplicates storage.',
-        d: 'Incorrect. Aurora uses distributed cluster storage, not raw single-attach EBS volumes.',
+        d: 'Incorrect. Restoring a full 15 TB snapshot takes much longer and duplicates full cluster storage costs.',
       },
       examClues: [
         'Destructive schema-migration tests against a 15 TB dataset',
@@ -386,19 +386,19 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable Amazon EFS Replication to replicate the file system continuously to a destination EFS file system in us-west-2.',
+        text: 'Enable Amazon EFS Replication to replicate the file system to a destination EFS in us-west-2.',
       },
       {
         id: 'b',
-        text: 'Launch an EC2 instance running rsync in a loop across an inter-Region VPC peering link.',
+        text: 'Deploy an EC2 instance running cron-scheduled rsync over an inter-Region VPC peering connection.',
       },
       {
         id: 'c',
-        text: 'Switch the workload to Amazon EBS Multi-Attach across us-east-1 and us-west-2.',
+        text: 'Migrate the POSIX file share to Amazon EBS Multi-Attach volumes shared across both Regions.',
       },
       {
         id: 'd',
-        text: 'Use S3 Cross-Region Replication directly on EFS mount targets.',
+        text: 'Configure AWS DataSync scheduled tasks running once daily between us-east-1 and us-west-2 EFS.',
       },
     ],
     correctOptionIds: ['a'],
@@ -409,7 +409,7 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. EFS Replication provides managed cross-Region POSIX file system synchronization without custom rsync scripts.',
         b: 'Incorrect. Maintaining rsync EC2 runners violates the zero-custom-scripts requirement and struggles at 12 TB scale.',
         c: 'Incorrect. EBS Multi-Attach works only within a single Availability Zone, never across Regions.',
-        d: 'Incorrect. S3 CRR replicates S3 buckets, not EFS file systems.',
+        d: 'Incorrect. Daily scheduled DataSync tasks yield a 24-hour RPO, failing the under-15-minute RPO requirement.',
       },
       examClues: [
         '12 TB shared POSIX files on Amazon EFS',
@@ -435,15 +435,15 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
       },
       {
         id: 'b',
-        text: 'Amazon EFS Standard, which supports native SMB and NetApp SnapMirror.',
+        text: 'Deploy an Amazon EFS Standard file system across multiple AZs with SnapMirror integration.',
       },
       {
         id: 'c',
-        text: 'Amazon FSx for Windows File Server for Linux NFSv4 mounts.',
+        text: 'Deploy Amazon FSx for Windows File Server in Multi-AZ mode for both SMB and NFSv4 clients.',
       },
       {
         id: 'd',
-        text: 'Amazon S3 Glacier Instant Retrieval mounted via iSCSI.',
+        text: 'Mount an Amazon S3 bucket via AWS Storage Gateway S3 File Gateway with SnapMirror enabled.',
       },
     ],
     correctOptionIds: ['a'],
@@ -454,7 +454,7 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. FSx for NetApp ONTAP uniquely supports NFS + SMB + iSCSI multiprotocol access, Multi-AZ failover, and native SnapMirror.',
         b: 'Incorrect. EFS supports NFS only (no Windows SMB or NetApp SnapMirror).',
         c: 'Incorrect. FSx for Windows File Server supports SMB only, not Linux NFS or SnapMirror.',
-        d: 'Incorrect. S3 is an object store, not a block iSCSI / SMB / NFS SnapMirror appliance.',
+        d: 'Incorrect. S3 File Gateway exposes S3 objects over NFS/SMB but does not support NetApp SnapMirror replication or Multi-AZ ONTAP failover.',
       },
       examClues: [
         'Mixed Linux (NFS) and Windows (SMB) accessing the same data',
@@ -480,7 +480,7 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
       },
       {
         id: 'b',
-        text: 'Order AWS Snowcone devices weekly and mail them back and forth.',
+        text: 'Deploy an AWS Snowcone device on-premises and ship it weekly to AWS for S3 ingestion.',
       },
       {
         id: 'c',
@@ -488,7 +488,7 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
       },
       {
         id: 'd',
-        text: 'Replace local workstations with Amazon EC2 Instance Store volumes.',
+        text: 'Deploy an AWS Storage Gateway Tape Gateway appliance locally with virtual tapes in Amazon S3.',
       },
     ],
     correctOptionIds: ['a'],
@@ -499,7 +499,7 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. S3 File Gateway provides low-latency local SMB caching backed durably by Amazon S3.',
         b: 'Incorrect. Physical Snowcone shipping takes days and does not provide continuous live SMB file access.',
         c: 'Incorrect. Amazon S3 does not speak SMB natively without a gateway or FSx integration.',
-        d: 'Incorrect. EC2 Instance Store lives in AWS regions and is ephemeral, not an on-premises clinic SMB cache.',
+        d: 'Incorrect. Tape Gateway exposes an iSCSI virtual tape library (VTL) for backup software, not live SMB file shares for workstations.',
       },
       examClues: [
         'On-premises workstations opening SMB files with low-latency local LAN cache',
@@ -521,19 +521,19 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Deploy an AWS DataSync agent on-premises and create a scheduled DataSync task targeting Amazon EFS.',
+        text: 'Deploy an AWS DataSync agent on-premises with a DataSync task targeting Amazon EFS.',
       },
       {
         id: 'b',
-        text: 'Run an unthrottled scp command from a single workstation.',
+        text: 'Run parallel rsync commands from an on-premises Linux host over the Direct Connect link.',
       },
       {
         id: 'c',
-        text: 'Use AWS DMS to migrate POSIX NFS video directories into EFS.',
+        text: 'Configure an AWS Database Migration Service (DMS) replication instance targeting Amazon EFS.',
       },
       {
         id: 'd',
-        text: 'Configure Amazon Kinesis Data Firehose to stream 80 TB of binary NFS shares.',
+        text: 'Use AWS Transfer Family with SFTP endpoints to copy the 80 TB NFS mount directly to Amazon EFS.',
       },
     ],
     correctOptionIds: ['a'],
@@ -542,9 +542,9 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
         'AWS DataSync is built specifically for high-speed online migrations between on-premises NFS/SMB/HDFS/object stores and AWS Storage (S3, EFS, FSx) with built-in bandwidth throttling, TLS encryption, automatic retries, POSIX metadata preservation, and end-to-end checksum verification.',
       optionBreakdown: {
         a: 'Correct. DataSync automates incremental, checksum-verified, bandwidth-throttled online transfers from on-prem NFS to EFS.',
-        b: 'Incorrect. Standard scp saturates links, lacks incremental sync/throttling, and struggles with 80 TB retries.',
-        c: 'Incorrect. AWS DMS migrates databases, not NFS file systems.',
-        d: 'Incorrect. Data Firehose handles streaming event records, not POSIX file-system migrations.',
+        b: 'Incorrect. Manual rsync scripts lack managed bandwidth scheduling, automatic resume/checksum verification, and centralized task orchestration across 80 TB.',
+        c: 'Incorrect. AWS DMS migrates relational/NoSQL databases, not POSIX NFS file systems.',
+        d: 'Incorrect. AWS Transfer Family provides managed SFTP/FTPS/AS2 file transfer endpoints rather than automated on-premises NFS crawling with bandwidth throttling.',
       },
       examClues: [
         'Migrate 80 TB from on-premises NFS NAS to Amazon EFS over Direct Connect',
@@ -566,19 +566,19 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Configure AWS Elastic Disaster Recovery (AWS DRS) to replicate on-premises servers continuously to lightweight staging storage and launch full EC2 instances only on failover.',
+        text: 'Configure AWS Elastic Disaster Recovery (AWS DRS) with continuous replication to staging EBS volumes.',
       },
       {
         id: 'b',
-        text: 'Provision identical 24/7 running EC2 instances for every on-premises VM and sync daily with robocopy.',
+        text: 'Provision identical 24/7 EC2 instances for all on-premises VMware VMs and replicate data via daily robocopy.',
       },
       {
         id: 'c',
-        text: 'Use AWS Backup Vault Lock alone on S3 Glacier Deep Archive.',
+        text: 'Back up VMware VMs nightly using AWS Backup into an S3 Glacier Deep Archive backup vault.',
       },
       {
         id: 'd',
-        text: 'Use AWS Application Migration Service (MGN) specifically for recurring failover drills and failback.',
+        text: 'Use AWS Application Migration Service (MGN) for ongoing recurring DR failover drills and failback.',
       },
     ],
     correctOptionIds: ['a'],
@@ -611,19 +611,19 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable Amazon Route 53 Application Recovery Controller (ARC) Zonal Shift and Zonal Autoshift on the Application Load Balancer.',
+        text: 'Enable Amazon Route 53 ARC Zonal Shift and Zonal Autoshift on the Application Load Balancer.',
       },
       {
         id: 'b',
-        text: 'Delete the us-east-1a subnet from the VPC permanently.',
+        text: 'Manually deregister all EC2 targets in us-east-1a and delete the us-east-1a subnet from the VPC.',
       },
       {
         id: 'c',
-        text: 'Wait for Route 53 global DNS TTL caches to expire across all continents.',
+        text: 'Attach a Route 53 failover health check to the regional ALB alias record with a 10-second TTL.',
       },
       {
         id: 'd',
-        text: 'Turn off ALB cross-zone load balancing.',
+        text: 'Disable cross-zone load balancing on the Application Load Balancer target group settings.',
       },
     ],
     correctOptionIds: ['a'],
@@ -632,8 +632,8 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
         'Amazon Route 53 Application Recovery Controller (ARC) Zonal Shift lets operators immediately shift ALB/NLB/EKS traffic away from a single impaired AZ in seconds—and Zonal Autoshift lets AWS automatically shift traffic away whenever AWS telemetry detects an AZ impairment.',
       optionBreakdown: {
         a: 'Correct. Route 53 ARC Zonal Shift / Zonal Autoshift moves traffic cleanly away from an impaired AZ in seconds.',
-        b: 'Incorrect. Deleting a subnet fails if resources exist and destroys permanent multi-AZ architecture.',
-        c: 'Incorrect. Regional DNS does not selectively drain a single AZ behind an ALB during a single-AZ gray failure.',
+        b: 'Incorrect. Deleting a subnet fails if resources exist, destroys permanent multi-AZ architecture, and is not a 1-click/automatic failover control.',
+        c: 'Incorrect. Regional ALB alias health checks evaluate the entire ALB rather than draining a single impaired AZ, and still depend on DNS TTLs.',
         d: 'Incorrect. Disabling cross-zone load balancing can worsen uneven capacity across healthy AZs rather than draining the impaired AZ.',
       },
       examClues: [
@@ -656,23 +656,23 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Configure an EC2 Auto Scaling Warm Pool keeping pre-initialized instances in a Stopped state ready to attach in seconds.',
+        text: 'Configure an EC2 Auto Scaling Warm Pool with pre-initialized instances in a Stopped state.',
       },
       {
         id: 'b',
-        text: 'Enable EC2 Auto Scaling Predictive Scaling to analyze historical CloudWatch load and proactively scale out ahead of the daily 08:30 AM surge.',
+        text: 'Enable EC2 Auto Scaling Predictive Scaling based on historical CloudWatch load metrics.',
       },
       {
         id: 'c',
-        text: 'Use simple reactive step scaling with a 15-minute cooldown period only.',
+        text: 'Configure a reactive EC2 Auto Scaling step scaling policy with a 15-minute cooldown period.',
       },
       {
         id: 'd',
-        text: 'Set the ASG HealthCheckGracePeriod to 30 seconds so slow-booting instances terminate early.',
+        text: 'Set the Auto Scaling group HealthCheckGracePeriod to 30 seconds with ELB health checks enabled.',
       },
       {
         id: 'e',
-        text: 'Deploy a single oversized EC2 instance with Auto Scaling disabled.',
+        text: 'Use a single oversized On-Demand EC2 instance sized for peak load with Auto Scaling disabled.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -707,19 +707,19 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Increase the ALB target group Deregistration Delay (connection draining) to at least 200 seconds (up to 3,600s max) so in-flight requests finish before target termination.',
+        text: 'Increase the ALB target group deregistration delay from 30 seconds to at least 200 seconds.',
       },
       {
         id: 'b',
-        text: 'Decrease the Deregistration Delay to 0 seconds so targets terminate immediately.',
+        text: 'Reduce the ALB target group deregistration delay to 0 seconds and shorten the health check interval.',
       },
       {
         id: 'c',
-        text: 'Disable ALB health checks during rolling deployments.',
+        text: 'Disable ALB target group health checks and set the idle connection timeout to 10 seconds.',
       },
       {
         id: 'd',
-        text: 'Switch the ALB to an S3 static website endpoint.',
+        text: 'Configure ALB sticky sessions (duration-based cookies) with the 30-second deregistration delay.',
       },
     ],
     correctOptionIds: ['a'],
@@ -728,9 +728,9 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
         'ALB Deregistration Delay (default 300s, configurable 0–3,600s) stops sending new requests to a draining target while allowing existing in-flight requests to complete cleanly before the target is removed and terminated.',
       optionBreakdown: {
         a: 'Correct. Setting Deregistration Delay > 180s lets long in-flight HTTP uploads finish gracefully before termination.',
-        b: 'Incorrect. 0 seconds immediately drops active TCP connections, worsening 502 errors.',
-        c: 'Incorrect. Disabling health checks risks routing new traffic to broken instances without draining active ones cleanly.',
-        d: 'Incorrect. Static websites cannot run dynamic backend uploads or rolling compute deployments.',
+        b: 'Incorrect. A 0-second deregistration delay immediately drops active TCP connections, worsening 502 errors.',
+        c: 'Incorrect. Disabling health checks risks routing new traffic to broken targets, and a 10-second idle timeout drops long uploads.',
+        d: 'Incorrect. Sticky sessions only route subsequent requests from a client to the same target; they do not extend draining beyond 30 seconds once deregistration starts.',
       },
       examClues: [
         '180-second HTTP requests severed with 502 during deployments',
@@ -752,7 +752,7 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Configure a CloudFront Origin Group containing the us-east-1 bucket as primary and eu-west-1 bucket as secondary, with failover criteria set to HTTP 500/502/503/504.',
+        text: 'Configure a CloudFront Origin Group with us-east-1 primary, eu-west-1 secondary, and 5xx failover.',
       },
       {
         id: 'b',
@@ -760,11 +760,11 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
       },
       {
         id: 'c',
-        text: 'Use CloudFront Functions to copy all S3 objects into browser localStorage.',
+        text: 'Deploy a CloudFront Function to dynamically rewrite the S3 origin domain after receiving HTTP 5xx errors.',
       },
       {
         id: 'd',
-        text: 'Attach an ALB in front of both cross-Region S3 buckets.',
+        text: 'Place an Application Load Balancer in front of both cross-Region S3 buckets behind one CloudFront origin.',
       },
     ],
     correctOptionIds: ['a'],
@@ -774,7 +774,7 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. CloudFront Origin Groups fail over instantaneously at the edge on configured 5xx origin errors.',
         b: 'Incorrect. Weighted DNS splits traffic unconditionally rather than failing over on 5xx errors and suffers DNS caching lag.',
-        c: 'Incorrect. CloudFront Functions cannot copy entire S3 buckets into browser localStorage.',
+        c: 'Incorrect. CloudFront Functions run at the viewer request/response stages only and cannot reroute origin requests after receiving an origin 5xx error.',
         d: 'Incorrect. ALBs are regional and cannot target cross-Region S3 buckets directly.',
       },
       examClues: [
@@ -797,19 +797,19 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Provision an AWS Site-to-Site VPN connection (with two IPsec tunnels and BGP) as a failover backup to Direct Connect, preferring Direct Connect via BGP AS_PATH.',
+        text: 'Attach an AWS Site-to-Site VPN with BGP to the Transit Gateway and prefer Direct Connect via AS_PATH.',
       },
       {
         id: 'b',
-        text: 'Rely on a single Direct Connect virtual interface because AWS fibers never suffer physical cuts.',
+        text: 'Create a second Direct Connect virtual interface (VIF) over the same physical Direct Connect circuit.',
       },
       {
         id: 'c',
-        text: 'Create an S3 VPC Gateway Endpoint on the on-premises firewall.',
+        text: 'Order a second physical Direct Connect dedicated circuit from a different colocation facility.',
       },
       {
         id: 'd',
-        text: 'Configure VPC Peering between the on-premises router and the Transit Gateway.',
+        text: 'Configure a VPC Peering connection between the on-premises border router and the AWS Transit Gateway.',
       },
     ],
     correctOptionIds: ['a'],
@@ -818,8 +818,8 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
         'An AWS Site-to-Site VPN (which includes two redundant IPsec tunnels across separate AWS endpoints) provisions in minutes over the public internet and pairs cleanly with BGP routing as an encrypted automatic failover path behind Direct Connect.',
       optionBreakdown: {
         a: 'Correct. Site-to-Site VPN provisions quickly with dual tunnels and BGP automatic failover behind Direct Connect.',
-        b: 'Incorrect. A single physical Direct Connect connection is a single point of failure for local fiber cuts or customer router outages.',
-        c: 'Incorrect. S3 Gateway Endpoints operate only inside AWS VPCs.',
+        b: 'Incorrect. A second virtual interface over the same physical Direct Connect port still goes down if the underlying fiber is cut.',
+        c: 'Incorrect. Ordering and provisioning a second physical fiber circuit takes weeks, violating the rapid deployment requirement.',
         d: 'Incorrect. VPC Peering connects two AWS VPCs, not an on-premises datacenter router.',
       },
       examClues: [
@@ -842,7 +842,7 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'By default, S3 CRR does not replicate delete markers (and never replicates permanent version-ID deletes), preserving the objects in the destination bucket unless delete-marker replication is explicitly enabled.',
+        text: 'CRR skips delete markers by default and never replicates permanent version-ID deletes.',
       },
       {
         id: 'b',
@@ -850,11 +850,11 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
       },
       {
         id: 'c',
-        text: 'S3 CRR automatically converts deleted objects into S3 Tables.',
+        text: 'S3 CRR automatically transitions deleted objects in the destination bucket to S3 Glacier Deep Archive.',
       },
       {
         id: 'd',
-        text: 'S3 CRR deletes the destination bucket whenever versioning is enabled.',
+        text: 'S3 CRR replicates delete markers by default unless S3 Object Lock is enabled on the destination.',
       },
     ],
     correctOptionIds: ['a'],
@@ -864,8 +864,8 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Default CRR skips delete markers and never propagates permanent version-ID deletes, protecting the replica.',
         b: 'Incorrect. S3 CRR intentionally avoids propagating deletes by default to prevent cascading accidental data loss.',
-        c: 'Incorrect. S3 Tables is a separate Apache Iceberg storage feature unrelated to delete markers.',
-        d: 'Incorrect. Versioning is a strict prerequisite for S3 CRR, not a deletion trigger.',
+        c: 'Incorrect. S3 CRR does not automatically transition deleted objects into S3 Glacier Deep Archive.',
+        d: 'Incorrect. Delete marker replication is disabled by default and must be explicitly enabled; Object Lock is not required to skip delete markers.',
       },
       examClues: [
         'S3 Cross-Region Replication (CRR) between versioned buckets',
@@ -887,19 +887,19 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Configure an EventBridge Archive on the event bus and run an EventBridge Replay targeting the billing rule for yesterday’s 6-hour window.',
+        text: 'Enable an EventBridge Archive on the bus and run an EventBridge Replay targeting the billing rule.',
       },
       {
         id: 'b',
-        text: 'Enable EventBridge Pipes to query CloudTrail logs and synthesize missing events.',
+        text: 'Configure an EventBridge Pipe to read AWS CloudTrail logs and replay yesterday’s missing events.',
       },
       {
         id: 'c',
-        text: 'Use Amazon SQS FIFO deduplication to retrieve messages already deleted 24 hours ago.',
+        text: 'Query the Amazon SQS FIFO deduplication cache to recover messages deleted during yesterday’s window.',
       },
       {
         id: 'd',
-        text: 'Increase Lambda memory to 10 GB so yesterday’s dropped events reappear.',
+        text: 'Configure an Amazon EventBridge Scheduler one-time rule to request upstream producers to resend events.',
       },
     ],
     correctOptionIds: ['a'],
@@ -910,7 +910,7 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. EventBridge Archive + Replay recovers cleanly from downstream consumer bugs by replaying exact historical windows.',
         b: 'Incorrect. CloudTrail records AWS API control events, not custom application InvoiceCreated payloads.',
         c: 'Incorrect. Once an SQS message is deleted after successful Lambda return, SQS cannot replay it.',
-        d: 'Incorrect. Lambda memory sizing does not recover dropped historical events.',
+        d: 'Incorrect. Asking upstream producers to resend violates the scenario constraint and EventBridge Scheduler does not store past bus events.',
       },
       examClues: [
         'Downstream consumer bug dropped 6 hours of EventBridge events',
@@ -932,23 +932,23 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Automated node health monitoring, repair/replacement of unhealthy worker nodes, and automatic compute provisioning across Availability Zones.',
+        text: 'Automated node health monitoring, unhealthy node replacement, and multi-AZ compute provisioning.',
       },
       {
         id: 'b',
-        text: 'Automated replacement of nodes with patched, immutable OS AMIs and managed core controllers (load balancing, EBS CSI storage, DNS).',
+        text: 'Automated node rotation with patched OS AMIs and managed load-balancer and EBS CSI controllers.',
       },
       {
         id: 'c',
-        text: 'Rewriting single-AZ stateful databases into multi-Region Aurora DSQL clusters automatically.',
+        text: 'Automatic migration of in-cluster stateful databases into multi-Region Amazon Aurora DSQL clusters.',
       },
       {
         id: 'd',
-        text: 'Automatically translating Kubernetes YAML manifests into AWS Lambda Durable Functions.',
+        text: 'Automatic conversion of Kubernetes Deployments into AWS Lambda Durable Functions across AZs.',
       },
       {
         id: 'e',
-        text: 'Eliminating the need for readiness probes or PodDisruptionBudgets in Kubernetes.',
+        text: 'Automatic generation of application PodDisruptionBudgets and container HTTP readiness probes.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -960,7 +960,7 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
         b: 'Correct. AWS handles OS AMI patching and core cluster infrastructure controllers automatically.',
         c: 'Incorrect. EKS Auto Mode manages Kubernetes cluster infrastructure, not external Aurora database architecture.',
         d: 'Incorrect. EKS Auto Mode runs standard Kubernetes pods, not Lambda transpilation.',
-        e: 'Incorrect. Application-level PodDisruptionBudgets and readiness probes remain essential Kubernetes best practices.',
+        e: 'Incorrect. Application-level PodDisruptionBudgets and readiness probes must still be defined by the application team.',
       },
       examClues: [
         'Mission-critical EKS across three Availability Zones',
@@ -991,11 +991,11 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
       },
       {
         id: 'c',
-        text: 'Calling Amazon SQS Standard without retry tracking inside a 10-second Lambda.',
+        text: 'Chaining Amazon SQS Standard messages without external state tracking or durable checkpoints.',
       },
       {
         id: 'd',
-        text: 'Using CloudFront Functions to orchestrate multi-step payment sagas.',
+        text: 'Deploying the TypeScript saga workflow inside Amazon CloudFront Functions at AWS edge locations.',
       },
     ],
     correctOptionIds: ['a'],
@@ -1028,19 +1028,19 @@ export const DOMAIN_2_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon Route 53 Latency routing policy with health checks attached to each regional ALB record.',
+        text: 'Configure Amazon Route 53 Latency routing records with health checks for each regional ALB.',
       },
       {
         id: 'b',
-        text: 'Amazon Route 53 Geolocation routing policy without health checks.',
+        text: 'Configure an Amazon Route 53 Geolocation routing policy for each continent without health checks.',
       },
       {
         id: 'c',
-        text: 'Amazon Route 53 Simple routing policy with three A records.',
+        text: 'Configure an Amazon Route 53 Simple routing policy with all three regional ALB IP records.',
       },
       {
         id: 'd',
-        text: 'Amazon Route 53 Weighted routing set to 100/0/0.',
+        text: 'Configure an Amazon Route 53 Weighted routing policy assigning weights of 100, 0, and 0.',
       },
     ],
     correctOptionIds: ['a'],

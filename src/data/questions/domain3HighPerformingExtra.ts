@@ -12,19 +12,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable Amazon S3 Metadata on the bucket and query the auto-updated Apache Iceberg metadata table in Amazon Athena.',
+        text: 'Enable Amazon S3 Metadata on the bucket and query the Iceberg metadata table using Amazon Athena.',
       },
       {
         id: 'b',
-        text: 'Run recursive s3:ListObjectsV2 + HeadObject loops across all 8 billion keys per query.',
+        text: 'Schedule daily Amazon S3 Inventory exports in Parquet format and query them using Amazon Athena.',
       },
       {
         id: 'c',
-        text: 'Enable S3 Transfer Acceleration and S3 Lifecycle rules.',
+        text: 'Invoke recursive s3:ListObjectsV2 and HeadObject API loops across all 8 billion keys per query.',
       },
       {
         id: 'd',
-        text: 'Use S3 Glacier Deep Archive Select for real-time metadata SQL.',
+        text: 'Enable S3 Event Notifications to trigger AWS Lambda functions writing object tags to Amazon OpenSearch.',
       },
     ],
     correctOptionIds: ['a'],
@@ -33,9 +33,9 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
         'Amazon S3 Metadata continuously records object metadata and custom user tags in near-real time into a queryable Apache Iceberg table stored in S3 Tables, letting Athena and Spark locate specific objects across billions of keys in seconds.',
       optionBreakdown: {
         a: 'Correct. S3 Metadata delivers near-real-time SQL queryability over billions of S3 objects via an Iceberg table.',
-        b: 'Incorrect. Calling ListObjectsV2 + 8 billion HeadObject APIs takes hours/days and incurs massive request fees.',
-        c: 'Incorrect. Transfer Acceleration speeds uploads and Lifecycle ages objects; neither indexes tags for SQL search.',
-        d: 'Incorrect. Glacier Deep Archive cannot serve real-time metadata queries.',
+        b: 'Incorrect. S3 Inventory generates reports on a daily or weekly schedule (up to 24-hour lag), failing the near-real-time SQL discovery requirement.',
+        c: 'Incorrect. Scanning 8 billion keys via ListObjectsV2 and HeadObject takes hours or days and incurs massive API request costs.',
+        d: 'Incorrect. Building and operating a custom Lambda-to-OpenSearch indexing pipeline violates the requirement to avoid custom indexing pipelines.',
       },
       examClues: [
         '8 billion objects in S3 queried by tags and upload date in seconds via SQL',
@@ -57,23 +57,23 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable Amazon S3 Transfer Acceleration on the bucket and upload via the s3-accelerate endpoint through nearby CloudFront edge locations.',
+        text: 'Enable Amazon S3 Transfer Acceleration and upload using the s3-accelerate endpoint.',
       },
       {
         id: 'b',
-        text: 'Use S3 Multipart Upload (mandatory over 5 GB) with parallel part uploads so failed chunks retry individually without restarting the 10 GB upload.',
+        text: 'Configure S3 Multipart Upload with parallel part uploads and per-part failure retries.',
       },
       {
         id: 'c',
-        text: 'Send a single unchunked 10 GB PUT Object request over standard S3 regional endpoints.',
+        text: 'Send a single unchunked 10 GB PUT Object request over the standard us-east-1 regional endpoint.',
       },
       {
         id: 'd',
-        text: 'Route uploads through a NAT Gateway inside us-east-1.',
+        text: 'Route all field uploads through a single regional NAT Gateway deployed inside the us-east-1 VPC.',
       },
       {
         id: 'e',
-        text: 'Use Amazon S3 Batch Operations to upload files from field laptops.',
+        text: 'Run Amazon S3 Batch Operations jobs to pull the 10 GB video files from remote field laptops.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -84,8 +84,8 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. S3 Transfer Acceleration speeds up long-distance cross-continent uploads via CloudFront edge PoPs.',
         b: 'Correct. Multipart Upload parallelizes large transfers and retries only failed parts (required past 5 GB).',
         c: 'Incorrect. Single-PUT S3 uploads are strictly capped at 5 GB and fail completely on a 10 GB file.',
-        d: 'Incorrect. A regional NAT Gateway is for outbound VPC traffic, not remote field laptop uploads.',
-        e: 'Incorrect. S3 Batch Operations performs bulk actions on objects already stored inside S3.',
+        d: 'Incorrect. A regional NAT Gateway handles outbound VPC traffic and does not accelerate or resume remote internet uploads from field laptops.',
+        e: 'Incorrect. S3 Batch Operations performs bulk actions on objects already stored inside S3, not client-side ingestion from field laptops.',
       },
       examClues: [
         '10 GB files uploaded globally from Sydney, Tokyo, and São Paulo to us-east-1',
@@ -108,19 +108,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Use Amazon S3 Byte-Range Fetches (HTTP Range header) across parallel threads to download chunks concurrently or fetch only the 50 MB slice.',
+        text: 'Use Amazon S3 Byte-Range Fetches with parallel HTTP Range requests across concurrent threads.',
       },
       {
         id: 'b',
-        text: 'Enable S3 Transfer Acceleration and download sequentially on one single thread.',
+        text: 'Enable Amazon S3 Transfer Acceleration and download the 50 GB object over a single TCP stream.',
       },
       {
         id: 'c',
-        text: 'Enable S3 Versioning to split the 50 GB file across 50 versions automatically.',
+        text: 'Enable S3 Multipart Upload on download requests so Amazon S3 splits the 50 GB object into 1 GB files.',
       },
       {
         id: 'd',
-        text: 'Move the archive into S3 Glacier Flexible Retrieval for parallel downloads.',
+        text: 'Transition the archive to S3 Glacier Instant Retrieval and read the 50 MB slice with S3 Select.',
       },
     ],
     correctOptionIds: ['a'],
@@ -129,9 +129,9 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
         'S3 Byte-Range Fetches use standard HTTP `Range` headers so clients can download independent byte ranges of a single large S3 object concurrently across many threads (multiplying aggregate throughput) or retrieve only a specific header/footer slice.',
       optionBreakdown: {
         a: 'Correct. Byte-Range Fetches parallelize large object downloads and enable partial range reads.',
-        b: 'Incorrect. A single sequential TCP stream hits single-stream throughput ceilings inside a Region.',
-        c: 'Incorrect. Versioning tracks historical copies of an object, not parallel chunked segments.',
-        d: 'Incorrect. Glacier Flexible Retrieval adds hours of restore latency and slows reads.',
+        b: 'Incorrect. A single sequential TCP stream hits single-stream throughput limits, and Transfer Acceleration targets WAN internet transfers rather than in-Region EC2.',
+        c: 'Incorrect. Multipart Upload applies to uploading objects into S3, not splitting an existing object into parallel downloads.',
+        d: 'Incorrect. S3 Glacier Instant Retrieval does not improve parallel single-object download throughput, and S3 Select targets structured CSV/JSON/Parquet records.',
       },
       examClues: [
         'Download 50 GB file quickly or read a 50 MB slice',
@@ -153,19 +153,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon ElastiCache Serverless (for Valkey or Redis OSS).',
+        text: 'Provision an Amazon ElastiCache Serverless cache configured with the Valkey or Redis OSS engine.',
       },
       {
         id: 'b',
-        text: 'A single-node ElastiCache for Memcached cluster with manual shard rebalancing.',
+        text: 'Deploy a self-managed Valkey cluster on Amazon EC2 instances behind a Network Load Balancer.',
       },
       {
         id: 'c',
-        text: 'Amazon RDS for PostgreSQL Single-AZ instance.',
+        text: 'Provision a multi-shard Amazon ElastiCache for Memcached cluster with fixed cache node types.',
       },
       {
         id: 'd',
-        text: 'Amazon S3 Standard-IA.',
+        text: 'Use an Amazon RDS for PostgreSQL Single-AZ instance scaled to a larger memory-optimized class.',
       },
     ],
     correctOptionIds: ['a'],
@@ -174,9 +174,9 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
         'Amazon ElastiCache Serverless (supporting Valkey and Redis OSS) removes node/shard capacity planning and scales data storage and compute instantaneously across AZs in seconds to absorb sudden 50x traffic spikes.',
       optionBreakdown: {
         a: 'Correct. ElastiCache Serverless automatically scales memory and throughput with zero shard or node sizing.',
-        b: 'Incorrect. Memcached does not eliminate manual node scaling and lacks Valkey/Redis data structures and serverless elasticity.',
-        c: 'Incorrect. Disk-backed Single-AZ RDS cannot deliver sub-millisecond in-memory session caching at 50x spike speed.',
-        d: 'Incorrect. S3 Standard-IA has tens-of-milliseconds latency and is not an in-memory session cache.',
+        b: 'Incorrect. Self-managed Valkey on EC2 requires manual shard sizing, OS patching, and resharding rather than zero node management.',
+        c: 'Incorrect. Provisioned Memcached clusters require manual node sizing and lack Valkey/Redis compatibility and serverless auto-scaling.',
+        d: 'Incorrect. Disk-backed Single-AZ RDS cannot deliver sub-millisecond in-memory caching or instantaneous serverless scaling at 50x spike speed.',
       },
       examClues: [
         'Sudden 50x spikes in session-store reads',
@@ -198,19 +198,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon MemoryDB (using its Multi-AZ transactional log for durable primary storage).',
+        text: 'Deploy a Multi-AZ Amazon MemoryDB cluster configured with Redis or Valkey compatibility.',
       },
       {
         id: 'b',
-        text: 'Amazon ElastiCache for Memcached.',
+        text: 'Deploy Amazon ElastiCache for Memcached across multiple Availability Zones.',
       },
       {
         id: 'c',
-        text: 'Amazon S3 Express One Zone as a Redis key-value store.',
+        text: 'Deploy Amazon ElastiCache for Redis OSS with Multi-AZ enabled and daily RDB snapshots only.',
       },
       {
         id: 'd',
-        text: 'Amazon Redshift Serverless.',
+        text: 'Store trading state in an Amazon S3 Express One Zone directory bucket using Redis client adapters.',
       },
     ],
     correctOptionIds: ['a'],
@@ -219,9 +219,9 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
         'Amazon MemoryDB is a Redis/Valkey-compatible durable in-memory primary database that persists every write synchronously to a Multi-AZ distributed transactional log before acknowledging—combining microsecond in-memory speed with primary-database durability.',
       optionBreakdown: {
         a: 'Correct. MemoryDB pairs Redis/Valkey in-memory speed with Multi-AZ transactional-log durability.',
-        b: 'Incorrect. Memcached is a volatile ephemeral cache with zero persistence or Multi-AZ durability.',
-        c: 'Incorrect. S3 Express One Zone speaks S3 HTTP APIs, not Redis/Valkey protocol.',
-        d: 'Incorrect. Redshift Serverless is an OLAP warehouse, not a microsecond Redis-compatible primary DB.',
+        b: 'Incorrect. Memcached is an ephemeral cache with no persistence or Multi-AZ transactional durability.',
+        c: 'Incorrect. Asynchronous replication and daily RDB snapshots in ElastiCache can still lose recent writes on node or AZ failure, unlike MemoryDB’s transactional log.',
+        d: 'Incorrect. S3 Express One Zone is single-AZ object storage speaking S3 HTTP APIs, not a Multi-AZ Redis/Valkey-compatible primary database.',
       },
       examClues: [
         'Redis/Valkey-compatible primary database with microsecond reads',
@@ -243,19 +243,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon Neptune using Apache TinkerPop Gremlin or openCypher graph queries.',
+        text: 'Deploy an Amazon Neptune graph database queried with Apache TinkerPop Gremlin or openCypher.',
       },
       {
         id: 'b',
-        text: 'Amazon Redshift RA3 performing 5-way relational self-joins per transaction.',
+        text: 'Use Amazon Redshift RA3 performing 5-way relational self-joins for each live transaction.',
       },
       {
         id: 'c',
-        text: 'Amazon S3 Tables with Apache Iceberg.',
+        text: 'Query Apache Iceberg tables in Amazon S3 Tables using Amazon Athena federated SQL joins.',
       },
       {
         id: 'd',
-        text: 'Amazon DynamoDB storing unindexed JSON blobs.',
+        text: 'Store account adjacency lists as unindexed JSON attributes inside an Amazon DynamoDB table.',
       },
     ],
     correctOptionIds: ['a'],
@@ -265,8 +265,8 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Neptune is purpose-built for fast multi-hop relationship traversals such as fraud rings.',
         b: 'Incorrect. Redshift OLAP self-joins take seconds/minutes and are not built for real-time millisecond 5-hop graph traversals.',
-        c: 'Incorrect. S3 Tables is an analytical Iceberg lake, not a low-latency graph traversal engine.',
-        d: 'Incorrect. Multi-hop graph traversal over unindexed DynamoDB blobs requires multiple slow round trips.',
+        c: 'Incorrect. S3 Tables and Athena are built for analytical batch SQL scans, not real-time millisecond 5-hop graph traversals.',
+        d: 'Incorrect. Traversing 5 hops across unindexed JSON items in DynamoDB requires multiple sequential round trips rather than single-query graph traversal.',
       },
       examClues: [
         'Deeply connected networks of accounts, devices, and transfers',
@@ -288,19 +288,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon DocumentDB (with MongoDB compatibility).',
+        text: 'Migrate the MongoDB collections to an Amazon DocumentDB cluster with read replicas.',
       },
       {
         id: 'b',
-        text: 'Amazon Aurora PostgreSQL with strict normalized third-normal-form tables.',
+        text: 'Migrate to Amazon Aurora PostgreSQL with normalized relational tables and JSONB columns.',
       },
       {
         id: 'c',
-        text: 'Amazon Neptune using SPARQL RDF triples.',
+        text: 'Migrate the JSON documents to Amazon DynamoDB and rewrite queries using PartiQL.',
       },
       {
         id: 'd',
-        text: 'Amazon Redshift Serverless.',
+        text: 'Deploy Amazon Neptune using SPARQL RDF triples to store nested catalog product documents.',
       },
     ],
     correctOptionIds: ['a'],
@@ -309,9 +309,9 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
         'Amazon DocumentDB is a managed, MongoDB-compatible JSON document database built on a distributed Aurora-style storage architecture supporting read replicas, Multi-AZ durability, and existing MongoDB drivers and aggregation pipelines.',
       optionBreakdown: {
         a: 'Correct. Amazon DocumentDB provides managed MongoDB driver and query compatibility with high availability.',
-        b: 'Incorrect. Rewriting MongoDB queries into normalized relational PostgreSQL schemas requires heavy application refactoring.',
-        c: 'Incorrect. Neptune is a graph database speaking Gremlin/openCypher/SPARQL, not MongoDB.',
-        d: 'Incorrect. Redshift is an analytical warehouse, not an OLTP MongoDB-compatible document store.',
+        b: 'Incorrect. Aurora PostgreSQL does not speak the MongoDB wire protocol and requires rewriting Mongoose/MongoDB queries and aggregation pipelines.',
+        c: 'Incorrect. DynamoDB lacks MongoDB wire-protocol driver compatibility and MongoDB aggregation pipelines, requiring full query rewrites.',
+        d: 'Incorrect. Neptune is a graph database speaking Gremlin/openCypher/SPARQL, not MongoDB.',
       },
       examClues: [
         'Migrating existing MongoDB clusters preserving Mongoose/MongoDB drivers',
@@ -333,19 +333,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Add a Global Secondary Index (GSI) with customerEmail as partition key and createdAt as sort key.',
+        text: 'Add a Global Secondary Index with customerEmail as partition key and createdAt as sort key.',
       },
       {
         id: 'b',
-        text: 'Add a Local Secondary Index (LSI) to the existing live production table.',
+        text: 'Add a Local Secondary Index with customerEmail as partition key on the live production table.',
       },
       {
         id: 'c',
-        text: 'Use DynamoDB Scan with a FilterExpression on customerEmail.',
+        text: 'Run a parallel DynamoDB Scan operation with a FilterExpression matching customerEmail.',
       },
       {
         id: 'd',
-        text: 'Enable DynamoDB DAX to automatically invent a new partition key on orderId.',
+        text: 'Deploy Amazon DynamoDB Accelerator (DAX) to automatically index customerEmail queries.',
       },
     ],
     correctOptionIds: ['a'],
@@ -378,19 +378,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon OpenSearch Serverless using separate indexing and search OCUs that auto-scale with demand.',
+        text: 'Deploy an Amazon OpenSearch Serverless collection with separate indexing and search OCUs.',
       },
       {
         id: 'b',
-        text: 'Provisioned OpenSearch Service with 3 dedicated c6i.large master nodes and fixed primary shards.',
+        text: 'Deploy provisioned Amazon OpenSearch Service with three dedicated c6i.large master nodes.',
       },
       {
         id: 'c',
-        text: 'Amazon ElastiCache for Memcached running full-text Lucene indexing.',
+        text: 'Enable UltraWarm and cold storage tiers on an existing provisioned OpenSearch Service domain.',
       },
       {
         id: 'd',
-        text: 'Amazon RDS Multi-AZ running LIKE "%error%" queries on unindexed logs.',
+        text: 'Store uncompressed logs in Amazon RDS for PostgreSQL Multi-AZ and run wildcard LIKE queries.',
       },
     ],
     correctOptionIds: ['a'],
@@ -400,8 +400,8 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. OpenSearch Serverless handles shard sizing and auto-scaling OCUs automatically for spiky search/vector workloads.',
         b: 'Incorrect. Provisioned clusters require manual shard counts, master nodes, and capacity planning.',
-        c: 'Incorrect. Memcached does not perform Lucene full-text search.',
-        d: 'Incorrect. Leading-wildcard LIKE scans in RDS perform terribly on large log volumes.',
+        c: 'Incorrect. UltraWarm and cold storage optimize historical log cost on provisioned domains, which still require manual shard sizing, JVM tuning, and master nodes.',
+        d: 'Incorrect. Leading-wildcard LIKE scans in RDS perform terribly on large log volumes, and RDS is not an OpenSearch service option.',
       },
       examClues: [
         'Bursty incident query traffic with quiet nights',
@@ -423,23 +423,23 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Use an API Gateway HTTP API with native JWT authorizers for the low-latency, lower-cost Lambda endpoints.',
+        text: 'Configure an API Gateway HTTP API with native JWT authorizers for the Lambda endpoints.',
       },
       {
         id: 'b',
-        text: 'Use an API Gateway REST API with stage-level API caching enabled (300s TTL) for the cached catalog GET endpoint.',
+        text: 'Use an API Gateway REST API with 300-second stage caching for the catalog GET endpoint.',
       },
       {
         id: 'c',
-        text: 'Enable API Gateway built-in stage response caching directly inside an HTTP API.',
+        text: 'Enable built-in API Gateway stage response caching directly inside the HTTP API stage settings.',
       },
       {
         id: 'd',
-        text: 'Replace API Gateway with an Amazon SQS FIFO queue for synchronous HTTP GET catalog calls.',
+        text: 'Attach AWS WAF directly to the API Gateway HTTP API to cache repeated catalog GET responses.',
       },
       {
         id: 'e',
-        text: 'Set Lambda memory to 128 MB to speed up API Gateway TLS handshakes.',
+        text: 'Lower the Lambda memory allocation to 128 MB to reduce API Gateway TLS handshake overhead.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -450,7 +450,7 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. HTTP APIs deliver lower latency and cost with built-in JWT authorizers for Lambda proxies.',
         b: 'Correct. Built-in stage response caching is a REST API feature (not available on HTTP APIs).',
         c: 'Incorrect. API Gateway HTTP APIs do not have built-in stage response caching.',
-        d: 'Incorrect. SQS is an asynchronous message queue, not a synchronous HTTP GET API proxy.',
+        d: 'Incorrect. AWS WAF filters malicious HTTP traffic and cannot be attached directly to HTTP APIs or cache backend GET responses.',
         e: 'Incorrect. Lambda memory does not speed up API Gateway edge TLS termination, and 128 MB gives minimal Lambda CPU.',
       },
       examClues: [
@@ -474,19 +474,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'AWS AppSync with GraphQL schemas, DynamoDB/RDS resolvers, and real-time GraphQL subscriptions.',
+        text: 'Deploy AWS AppSync with DynamoDB and Aurora resolvers plus GraphQL subscriptions.',
       },
       {
         id: 'b',
-        text: 'Amazon S3 Static Website Hosting with polling every 500 ms.',
+        text: 'Configure an Amazon API Gateway WebSocket API backed by custom Lambda state resolvers.',
       },
       {
         id: 'c',
-        text: 'Amazon CloudFront Functions pushing WebSocket frames from DynamoDB.',
+        text: 'Host a static client on Amazon S3 Static Website Hosting polling Aurora every 500 ms.',
       },
       {
         id: 'd',
-        text: 'AWS Step Functions Express Workflows.',
+        text: 'Run CloudFront Functions to push stateful WebSocket frames directly from Amazon DynamoDB.',
       },
     ],
     correctOptionIds: ['a'],
@@ -495,9 +495,9 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
         'AWS AppSync is AWS’s fully managed serverless GraphQL service offering direct resolvers for DynamoDB, Aurora, Lambda, and HTTP APIs alongside managed WebSocket real-time subscriptions and offline conflict resolution.',
       optionBreakdown: {
         a: 'Correct. AWS AppSync natively handles GraphQL queries, multi-source resolvers, real-time WebSocket subscriptions, and offline sync.',
-        b: 'Incorrect. S3 static websites cannot push real-time WebSocket updates or execute GraphQL resolvers.',
-        c: 'Incorrect. CloudFront Functions cannot maintain stateful WebSocket connections or query DynamoDB.',
-        d: 'Incorrect. Step Functions orchestrates backend workflows, not client GraphQL WebSocket subscriptions.',
+        b: 'Incorrect. API Gateway WebSocket APIs do not provide managed GraphQL schemas, multi-source resolvers, or built-in offline mobile sync with conflict resolution.',
+        c: 'Incorrect. S3 static websites cannot push real-time WebSocket updates or execute GraphQL resolvers.',
+        d: 'Incorrect. CloudFront Functions cannot maintain stateful WebSocket connections or query DynamoDB.',
       },
       examClues: [
         'Managed GraphQL endpoint combining DynamoDB and Aurora',
@@ -519,15 +519,15 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Use CloudFront Functions for the sub-millisecond viewer-request header normalization and A/B cookie assignment.',
+        text: 'Use CloudFront Functions for viewer-request header normalization and A/B cookie assignment.',
       },
       {
         id: 'b',
-        text: 'Use Lambda@Edge on the origin-response/origin-request event for the 3-second Node.js image resizing calling S3.',
+        text: 'Use Lambda@Edge on origin-request or origin-response events for the 3-second image resizing.',
       },
       {
         id: 'c',
-        text: 'Use CloudFront Functions for the 3-second image resizing and S3 network calls.',
+        text: 'Use CloudFront Functions on the origin-response trigger for the 3-second S3 image resizing.',
       },
       {
         id: 'd',
@@ -535,7 +535,7 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
       },
       {
         id: 'e',
-        text: 'Replace both with EC2 instances inside one Availability Zone.',
+        text: 'Route all global viewer requests to a single-AZ EC2 image-processing fleet behind an ALB.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -545,7 +545,7 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. CloudFront Functions handle millions of lightweight viewer-request header/cookie operations at sub-ms latency and minimal cost.',
         b: 'Correct. Lambda@Edge supports full Node.js/Python runtime, network/S3 calls, and multi-second origin-event execution.',
-        c: 'Incorrect. CloudFront Functions cap under 1 ms execution time, 10 KB size, and have zero network/S3 access.',
+        c: 'Incorrect. CloudFront Functions only support viewer triggers, cap under 1 ms execution time, and have zero network/S3 access.',
         d: 'Incorrect. CloudFront Functions inspect and rewrite viewer HTTP headers/URLs/cookies natively at much lower cost than Lambda@Edge.',
         e: 'Incorrect. Single-AZ EC2 removes global edge execution and adds high cross-continent latency.',
       },
@@ -570,19 +570,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Deploy the EC2 GPU workstations inside an AWS Local Zone in Los Angeles connected as a subnet extension of the us-west-2 VPC.',
+        text: 'Deploy the GPU workstations in a Los Angeles AWS Local Zone subnet of the us-west-2 VPC.',
       },
       {
         id: 'b',
-        text: 'Order an AWS Outposts 42U hardware rack installed on-premises in the studio.',
+        text: 'Install an AWS Outposts 42U hardware rack on-premises inside the Los Angeles studio datacenter.',
       },
       {
         id: 'c',
-        text: 'Use Amazon CloudFront edge caches to stream interactive GPU desktop sessions.',
+        text: 'Configure Amazon CloudFront edge locations to stream interactive GPU desktop workstation sessions.',
       },
       {
         id: 'd',
-        text: 'Deploy into AWS Wavelength inside a 5G mobile carrier network for fiber-connected desktop artists.',
+        text: 'Deploy the workstations in an AWS Wavelength Zone inside a 5G carrier network for studio fiber users.',
       },
     ],
     correctOptionIds: ['a'],
@@ -615,19 +615,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon FSx for OpenZFS.',
+        text: 'Provision an Amazon FSx for OpenZFS file system with Linux NFS exports and snapshots.',
       },
       {
         id: 'b',
-        text: 'Amazon FSx for Windows File Server.',
+        text: 'Deploy an Amazon FSx for Windows File Server in Single-AZ mode with shadow copies.',
       },
       {
         id: 'c',
-        text: 'Amazon S3 Glacier Instant Retrieval.',
+        text: 'Deploy an Amazon EFS One Zone file system configured with Bursting Throughput mode.',
       },
       {
         id: 'd',
-        text: 'Amazon EFS One Zone with Bursting mode.',
+        text: 'Mount an Amazon S3 Express One Zone directory bucket over an NFS gateway appliance.',
       },
     ],
     correctOptionIds: ['a'],
@@ -637,8 +637,8 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. FSx for OpenZFS delivers sub-millisecond Linux NFS IOPS plus instant copy-on-write ZFS snapshots and clones.',
         b: 'Incorrect. FSx for Windows uses SMB for Windows clients, not high-IOPS Linux NFS with ZFS clones.',
-        c: 'Incorrect. S3 Glacier is object archive storage, not a sub-millisecond NFS POSIX file system.',
-        d: 'Incorrect. EFS lacks OpenZFS instant copy-on-write clones and does not reach FSx for OpenZFS’s sub-millisecond 1M+ IOPS profile.',
+        c: 'Incorrect. EFS lacks OpenZFS instant copy-on-write clones and does not reach FSx for OpenZFS’s sub-millisecond 1M+ IOPS profile.',
+        d: 'Incorrect. S3 Express One Zone is object storage and does not provide native ZFS snapshots or zero-copy CI clones over NFS.',
       },
       examClues: [
         'Linux NFS file system needing >1M IOPS and sub-ms latency',
@@ -660,19 +660,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Modify the EBS volume online to gp3 and provision 200 GB storage, 12,000 IOPS, and 500 MB/s throughput independently.',
+        text: 'Modify the EBS volume online to gp3 with 200 GB storage, 12,000 IOPS, and 500 MB/s.',
       },
       {
         id: 'b',
-        text: 'Keep gp2 and resize it to 4 TB.',
+        text: 'Keep the existing EBS gp2 volume and resize capacity online from 200 GB to 4 TB.',
       },
       {
         id: 'c',
-        text: 'Switch to EBS sc1 (Cold HDD) volumes.',
+        text: 'Migrate the PostgreSQL data directory onto an Amazon EBS sc1 Cold HDD volume.',
       },
       {
         id: 'd',
-        text: 'Copy the PostgreSQL data directory onto S3 Glacier Flexible Retrieval.',
+        text: 'Create an Amazon EBS st1 Throughput Optimized HDD volume and attach it alongside gp2.',
       },
     ],
     correctOptionIds: ['a'],
@@ -681,9 +681,9 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
         'Amazon EBS `gp3` decouples IOPS (up to 16,000) and throughput (up to 1,000 MB/s) from volume size, letting you modify an existing `gp2` volume online with Elastic Volumes to 200 GB / 12,000 IOPS / 500 MB/s without over-provisioning terabytes of unused space.',
       optionBreakdown: {
         a: 'Correct. EBS gp3 provisions IOPS and throughput independently of storage capacity and converts live with Elastic Volumes.',
-        b: 'Incorrect. Resizing gp2 to 4 TB wastes 3.8 TB of unnecessary storage charges.',
+        b: 'Incorrect. Resizing gp2 to 4 TB wastes 3.8 TB of unnecessary storage charges and caps throughput at 250 MB/s instead of 500 MB/s.',
         c: 'Incorrect. sc1 is low-IOPS cold HDD capped around 250 IOPS, far below 12,000 IOPS.',
-        d: 'Incorrect. S3 Glacier cannot serve live PostgreSQL random block I/O.',
+        d: 'Incorrect. EBS st1 is magnetic HDD designed for sequential throughput (~500 IOPS max), unsuitable for 12,000 random database IOPS.',
       },
       examClues: [
         '200 GB dataset needing 12,000 IOPS and 500 MB/s',
@@ -705,23 +705,23 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable Amazon Redshift Concurrency Scaling to automatically add transient cluster capacity during sudden concurrent query bursts.',
+        text: 'Enable Amazon Redshift Concurrency Scaling on the cluster workload management queue.',
       },
       {
         id: 'b',
-        text: 'Create Amazon Redshift Materialized Views to precompute and incrementally refresh the recurring daily revenue aggregations.',
+        text: 'Create Amazon Redshift Materialized Views with automatic refresh for daily revenue totals.',
       },
       {
         id: 'c',
-        text: 'Switch the Redshift cluster to a single dc2.large node.',
+        text: 'Resize the Redshift cluster to a single dc2.large node with workload management disabled.',
       },
       {
         id: 'd',
-        text: 'Route Redshift SQL queries through Amazon Route 53 latency routing.',
+        text: 'Disable Amazon Redshift result caching and route dashboard connections through Route 53.',
       },
       {
         id: 'e',
-        text: 'Disable Redshift result caching so every query recomputes from scratch.',
+        text: 'Export all Redshift tables nightly to S3 Standard-IA and query them with Amazon S3 Select.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -731,9 +731,9 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Concurrency Scaling absorbs sudden concurrent BI dashboard bursts without query queuing.',
         b: 'Correct. Materialized Views precompute heavy aggregations and accelerate repeated dashboard queries.',
-        c: 'Incorrect. Shrinking to one small node worsens queuing and CPU bottlenecks.',
-        d: 'Incorrect. Route 53 resolves DNS; it does not scale Redshift compute concurrency.',
-        e: 'Incorrect. Disabling result caching increases latency and compute load.',
+        c: 'Incorrect. Shrinking to one small node and disabling WLM worsens queuing and CPU bottlenecks.',
+        d: 'Incorrect. Disabling result caching increases latency and compute load, and Route 53 DNS routing does not scale Redshift compute.',
+        e: 'Incorrect. S3 Select filters single objects and cannot replace multi-table BI SQL aggregations or Redshift query concurrency.',
       },
       examClues: [
         'Hundreds of concurrent BI dashboards causing query queuing on Monday morning',
@@ -756,19 +756,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Increase Lambda memory allocation (e.g., to 1,024 MB or 1,769 MB for a full vCPU) and switch the architecture to arm64 (AWS Graviton2).',
+        text: 'Increase Lambda memory to 1,769 MB and switch the runtime architecture to arm64.',
       },
       {
         id: 'b',
-        text: 'Decrease Lambda memory to 128 MB so invocations run faster.',
+        text: 'Decrease Lambda memory to 128 MB and increase the function timeout to 15 minutes.',
       },
       {
         id: 'c',
-        text: 'Increase Lambda timeout to 15 minutes without changing memory.',
+        text: 'Increase ephemeral /tmp storage to 10 GB while keeping 256 MB memory on x86_64.',
       },
       {
         id: 'd',
-        text: 'Attach a 10 GB /tmp volume to double Lambda vCPU cores.',
+        text: 'Enable AWS Lambda SnapStart on the 256 MB x86_64 function without changing memory.',
       },
     ],
     correctOptionIds: ['a'],
@@ -777,9 +777,9 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
         'In AWS Lambda, CPU power and network bandwidth scale linearly with configured memory (reaching 1 full vCPU at 1,769 MB). Doubling/quadrupling memory often cuts CPU-bound duration by 3–4x, making execution much faster at equal or lower GB-second cost—and `arm64` (Graviton2) gives another ~20% price-performance boost.',
       optionBreakdown: {
         a: 'Correct. Raising Lambda memory allocates proportionally more CPU, and arm64 Graviton2 improves performance and lowers per-ms rates.',
-        b: 'Incorrect. 128 MB throttles CPU share further and stretches execution time.',
-        c: 'Incorrect. Timeout sets the maximum allowed runtime before aborting; it adds zero CPU speed.',
-        d: 'Incorrect. Ephemeral /tmp storage does not increase vCPU allocation.',
+        b: 'Incorrect. 128 MB throttles CPU share further and stretches execution time, while timeout only changes the abort limit.',
+        c: 'Incorrect. Ephemeral /tmp storage does not increase vCPU allocation.',
+        d: 'Incorrect. Lambda SnapStart accelerates cold-start initialization only and does not speed up CPU-bound image compression.',
       },
       examClues: [
         'CPU-bound Python Lambda at 256 MB taking 4,800 ms',
@@ -801,19 +801,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon EMR Serverless.',
+        text: 'Create an Amazon EMR Serverless application and submit the Apache Spark and Hive jobs.',
       },
       {
         id: 'b',
-        text: 'Long-running EMR on EC2 clusters with fixed On-Demand Task nodes.',
+        text: 'Run long-lived Amazon EMR on EC2 clusters using fixed On-Demand Core and Task nodes.',
       },
       {
         id: 'c',
-        text: 'Amazon RDS Multi-AZ running Spark SQL plugins.',
+        text: 'Run Apache Spark SQL plugins directly inside an Amazon RDS Multi-AZ PostgreSQL instance.',
       },
       {
         id: 'd',
-        text: 'Amazon API Gateway + CloudFront Functions.',
+        text: 'Launch a new EMR on EC2 cluster manually per job and provision static Instance Fleets.',
       },
     ],
     correctOptionIds: ['a'],
@@ -824,7 +824,7 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
         a: 'Correct. EMR Serverless scales Spark/Hive workers automatically in seconds and bills zero when idle.',
         b: 'Incorrect. Fixed On-Demand EMR EC2 clusters either waste idle money or suffer slow boot delays.',
         c: 'Incorrect. Amazon RDS is an OLTP relational database, not a distributed Spark cluster.',
-        d: 'Incorrect. API Gateway and CloudFront Functions cannot execute Apache Spark jobs.',
+        d: 'Incorrect. Launching new EC2-backed EMR clusters per job still incurs multi-minute cluster bootstrap delays rather than starting workers in seconds.',
       },
       examClues: [
         'Sporadic bursty Apache Spark and Hive jobs over S3',
@@ -846,19 +846,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Invoke the model using an Amazon Bedrock Cross-Region Inference profile (e.g., us.* inference profile ID).',
+        text: 'Invoke the foundation model using a US Amazon Bedrock Cross-Region Inference profile.',
       },
       {
         id: 'b',
-        text: 'Deploy an EC2 Auto Scaling group in us-east-1 running Route 53 latency checks against Bedrock.',
+        text: 'Deploy an EC2 Auto Scaling group in us-east-1 with Route 53 latency health checks.',
       },
       {
         id: 'c',
-        text: 'Store prompts in S3 Transfer Acceleration before calling Bedrock in us-east-1.',
+        text: 'Stage prompts in an S3 bucket with Transfer Acceleration before calling us-east-1.',
       },
       {
         id: 'd',
-        text: 'Switch the Bedrock calls to Amazon SQS Standard without changing the regional endpoint.',
+        text: 'Buffer Bedrock inference prompts in an Amazon SQS Standard queue in us-east-1.',
       },
     ],
     correctOptionIds: ['a'],
@@ -891,19 +891,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable DynamoDB Streams on the orders table and trigger an AWS Lambda function to incrementally update summary totals in an aggregates table/ElastiCache.',
+        text: 'Enable DynamoDB Streams and trigger AWS Lambda to update an aggregates table.',
       },
       {
         id: 'b',
-        text: 'Schedule an EventBridge rule every 60 seconds running a parallel DynamoDB Scan across the entire orders table.',
+        text: 'Schedule an EventBridge rule every 60 seconds to run a parallel DynamoDB table Scan.',
       },
       {
         id: 'c',
-        text: 'Enable DynamoDB Point-in-Time Recovery to stream live SQL aggregates.',
+        text: 'Enable DynamoDB Point-in-Time Recovery to stream hourly revenue aggregates continuously.',
       },
       {
         id: 'd',
-        text: 'Add a Local Secondary Index on order total.',
+        text: 'Add a Local Secondary Index on order total and query across all category partitions.',
       },
     ],
     correctOptionIds: ['a'],
@@ -936,23 +936,23 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Continuous automated small-file compaction into optimal Parquet file sizes for up to 3x faster query performance.',
+        text: 'Continuous automated compaction of small files into query-optimized Parquet files.',
       },
       {
         id: 'b',
-        text: 'Automated snapshot expiration and unreferenced orphan-file cleanup reducing metadata overhead and wasted storage.',
+        text: 'Automated snapshot expiration and unreferenced Iceberg orphan-file cleanup.',
       },
       {
         id: 'c',
-        text: 'Automatic conversion of Iceberg tables into single-AZ EC2 Instance Store volumes.',
+        text: 'Automatic conversion of Iceberg tables onto single-AZ EC2 NVMe Instance Store volumes.',
       },
       {
         id: 'd',
-        text: 'Mandatory 12-hour restore delays before Athena can read any table partition.',
+        text: 'Mandatory asynchronous Glacier restore delays before Amazon Athena can scan partitions.',
       },
       {
         id: 'e',
-        text: 'Eliminating SQL support in Amazon Athena.',
+        text: 'Automatic replication of Iceberg table partitions into Amazon DynamoDB Global Tables.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -964,7 +964,7 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
         b: 'Correct. Automated snapshot and unreferenced-file cleanup removes metadata bloat and stale bytes.',
         c: 'Incorrect. S3 Tables persists durably in S3, not ephemeral EC2 Instance Store.',
         d: 'Incorrect. S3 Tables serves instant analytical reads via Athena and Spark, unlike Glacier Deep Archive.',
-        e: 'Incorrect. S3 Tables integrates seamlessly with standard SQL in Athena, Redshift, and Spark.',
+        e: 'Incorrect. S3 Tables stores Iceberg tabular data natively in S3 table buckets rather than replicating tables into DynamoDB.',
       },
       examClues: [
         '50 TB Apache Iceberg tables slowed by tiny Parquet files and stale snapshots',
@@ -987,19 +987,19 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Deploy the inference workload in an AWS Wavelength Zone embedded inside the 5G telecom carrier’s network edge.',
+        text: 'Deploy the inference compute inside an AWS Wavelength Zone on the 5G carrier edge.',
       },
       {
         id: 'b',
-        text: 'Deploy in an AWS Region across the country connected via Site-to-Site VPN.',
+        text: 'Deploy in a distant AWS Region connected to the carrier over AWS Site-to-Site VPN.',
       },
       {
         id: 'c',
-        text: 'Host the real-time GPU inference model inside S3 Static Website Hosting.',
+        text: 'Deploy in an AWS Local Zone connected to a wired metro fiber internet exchange point.',
       },
       {
         id: 'd',
-        text: 'Use Amazon CloudFront Functions to run 4K CUDA neural networks.',
+        text: 'Run the 4K CUDA neural network inference inside Amazon CloudFront Functions.',
       },
     ],
     correctOptionIds: ['a'],
@@ -1009,7 +1009,7 @@ export const DOMAIN_3_EXTRA_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. AWS Wavelength brings EC2/EKS directly inside 5G carrier edge sites for ultra-low-latency mobile inference.',
         b: 'Incorrect. Routing over the public internet and VPN adds tens of milliseconds of latency.',
-        c: 'Incorrect. S3 Static Website Hosting serves static files only and cannot execute GPU AI inference.',
+        c: 'Incorrect. Local Zones sit outside the 5G telecom carrier core, so 5G cellular traffic still traverses regional carrier routing and internet hops.',
         d: 'Incorrect. CloudFront Functions run lightweight <1 ms JavaScript header checks, not 4K CUDA models.',
       },
       examClues: [

@@ -97,6 +97,12 @@ describe('aiGenerator', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe('https://api.openai.com/v1/chat/completions');
+    const sentBody = JSON.parse(fetchMock.mock.calls[0][1].body as string) as {
+      messages: Array<{ role: string; content: string }>;
+    };
+    const systemMessage = sentBody.messages[0].content;
+    expect(systemMessage).toMatch(/roughly equal length/i);
+    expect(systemMessage).toMatch(/plausible, realistic AWS architecture/i);
     expect(result).toHaveLength(1);
     expect(result[0].source).toBe('ai');
   });

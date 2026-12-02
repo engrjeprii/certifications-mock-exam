@@ -12,19 +12,19 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon Aurora DSQL configured as a multi-Region cluster with strongly consistent active-active endpoints.',
+        text: 'Provision an Amazon Aurora DSQL multi-Region cluster with active-active endpoints in both Regions.',
       },
       {
         id: 'b',
-        text: 'Amazon Aurora Global Database with write forwarding enabled on secondary Region readers.',
+        text: 'Deploy an Amazon Aurora Global Database cluster with write forwarding enabled on the secondary Region.',
       },
       {
         id: 'c',
-        text: 'Amazon RDS for PostgreSQL Multi-AZ DB Cluster with cross-Region read replicas.',
+        text: 'Deploy an Amazon RDS for PostgreSQL Multi-AZ DB Cluster in one Region with cross-Region read replicas.',
       },
       {
         id: 'd',
-        text: 'Amazon DynamoDB Global Tables with eventual consistency.',
+        text: 'Configure Amazon DynamoDB Global Tables across both Regions with Multi-Region Eventual Consistency.',
       },
     ],
     correctOptionIds: ['a'],
@@ -35,7 +35,7 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
         a: 'Correct. Aurora DSQL delivers serverless active-active multi-Region relational SQL with strong consistency and no failover management.',
         b: 'Incorrect. Aurora Global Database has a single writer Region with asynchronous physical replication to secondary Regions, so read replicas can lag and cross-Region failover is still required.',
         c: 'Incorrect. RDS cross-Region read replicas are read-only and asynchronous, not active-active strongly consistent writers.',
-        d: 'Incorrect. DynamoDB is NoSQL (not relational SQL), and eventual consistency violates the strong consistency constraint.',
+        d: 'Incorrect. DynamoDB is NoSQL (not relational SQL), and Multi-Region Eventual Consistency violates the strong consistency constraint.',
       },
       examClues: [
         'Relational SQL database with active-active writes across two AWS Regions',
@@ -66,7 +66,7 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
       },
       {
         id: 'c',
-        text: 'Use single-Region DynamoDB with scheduled AWS Backup cross-Region copies every hour.',
+        text: 'Configure single-Region DynamoDB with hourly AWS Backup cross-Region copies and Route 53 failover.',
       },
       {
         id: 'd',
@@ -80,7 +80,7 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. DynamoDB Global Tables with MRSC guarantee strongly consistent multi-Region reads and zero RPO.',
         b: 'Incorrect. Default eventual consistency in Global Tables uses last-writer-wins async replication, and DAX is a single-Region cache that does not enforce cross-Region consistency.',
-        c: 'Incorrect. Hourly backups yield a 1-hour RPO and do not provide active-active multi-Region availability.',
+        c: 'Incorrect. Hourly cross-Region backups yield a 1-hour RPO and do not provide active-active multi-Region availability.',
         d: 'Incorrect. Custom stream-based synchronization still suffers asynchronous lag and complex race conditions.',
       },
       examClues: [
@@ -103,19 +103,19 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'AWS Lambda Durable Functions using durable steps and wait checkpoints.',
+        text: 'Implement AWS Lambda Durable Functions with durable steps and wait checkpoints.',
       },
       {
         id: 'b',
-        text: 'Standard synchronous AWS Lambda with time.sleep() inside a 15-minute execution loop.',
+        text: 'Run a standard AWS Lambda function with a 15-minute timeout sleeping while polling DynamoDB.',
       },
       {
         id: 'c',
-        text: 'Amazon SQS delay queues with visibility timeouts extended to 7 days.',
+        text: 'Send waiting order state to an Amazon SQS delay queue with a 7-day message visibility timeout.',
       },
       {
         id: 'd',
-        text: 'Amazon EC2 Spot Instances polling DynamoDB every 5 seconds in a cron loop.',
+        text: 'Provision an Amazon EC2 Auto Scaling group of Spot Instances polling DynamoDB every 5 seconds.',
       },
     ],
     correctOptionIds: ['a'],
@@ -124,9 +124,9 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
         'AWS Lambda Durable Functions allow developers to write long-running, stateful workflows natively in standard Lambda code (Python, TypeScript/JavaScript) with built-in step checkpointing, automatic retries, and durable waits lasting up to 1 year without incurring idle compute charges.',
       optionBreakdown: {
         a: 'Correct. Lambda Durable Functions checkpoint step progress and suspend without compute billing during long waits up to 1 year.',
-        b: 'Incorrect. Standard Lambda terminates after 15 minutes and bills continuously while sleeping.',
+        b: 'Incorrect. Standard Lambda terminates after 15 minutes and bills continuously while sleeping and polling DynamoDB.',
         c: 'Incorrect. SQS maximum visibility timeout is 12 hours (and max delay is 15 minutes), so it cannot pause a stateful multi-step function for 7 days.',
-        d: 'Incorrect. Spot Instances can be reclaimed with 2-minute notice and pay continuously for idle polling.',
+        d: 'Incorrect. Spot Instances can be reclaimed with 2-minute notice and incur continuous compute charges during idle polling.',
       },
       examClues: [
         'Multi-step Python workflow inside AWS Lambda',
@@ -149,7 +149,7 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable Amazon EKS Auto Mode so AWS automatically provisions optimal compute instances, scales nodes, patches OS AMIs, and manages core cluster controllers.',
+        text: 'Deploy an Amazon EKS cluster with Amazon EKS Auto Mode enabled and default NodePools.',
       },
       {
         id: 'b',
@@ -157,11 +157,11 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
       },
       {
         id: 'c',
-        text: 'Migrate all Kubernetes manifests to AWS Elastic Beanstalk single-container Docker environments.',
+        text: 'Deploy an Amazon EKS cluster using managed node groups with custom Karpenter and CSI Helm charts.',
       },
       {
         id: 'd',
-        text: 'Use Amazon EKS Anywhere on-premises and connect it over AWS Site-to-Site VPN.',
+        text: 'Deploy an Amazon EKS Anywhere cluster on-premises connected over an AWS Site-to-Site VPN.',
       },
     ],
     correctOptionIds: ['a'],
@@ -171,7 +171,7 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. EKS Auto Mode automates node selection, scaling, security patching, and core cluster add-ons on AWS.',
         b: 'Incorrect. Self-managed EC2 worker nodes create the exact operational burden the team wants to eliminate.',
-        c: 'Incorrect. Elastic Beanstalk is not a Kubernetes control plane and cannot run Kubernetes manifests or ecosystem CRDs.',
+        c: 'Incorrect. Managed node groups with self-managed Karpenter and CSI Helm charts still require the team to upgrade Karpenter, patch/rotate node AMIs, and maintain core controllers.',
         d: 'Incorrect. EKS Anywhere increases operational burden by requiring customer-managed on-premises hardware and OS upgrades.',
       },
       examClues: [
@@ -195,19 +195,19 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon EventBridge Pipes connecting SQS as the source, a JSON filter pattern, API Destination enrichment, and Step Functions as the target.',
+        text: 'Create an Amazon EventBridge Pipe with SQS source, status filter, API Destination enrichment, and Step Functions.',
       },
       {
         id: 'b',
-        text: 'Amazon SNS topic subscription directly attached to SQS with Step Functions polling SQS.',
+        text: 'Route messages from the SQS queue directly into an Amazon EventBridge Event Bus rule targeting Step Functions.',
       },
       {
         id: 'c',
-        text: 'AWS Glue DataBrew job polling SQS every minute to enrich messages.',
+        text: 'Use an AWS Glue streaming ETL job to poll the SQS queue, enrich records, and invoke Step Functions.',
       },
       {
         id: 'd',
-        text: 'Amazon Kinesis Data Firehose transforming SQS messages into Step Functions executions.',
+        text: 'Configure Amazon Data Firehose with a Lambda transformation to read SQS messages and invoke Step Functions.',
       },
     ],
     correctOptionIds: ['a'],
@@ -216,9 +216,9 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
         'Amazon EventBridge Pipes provides managed point-to-point integration between a single source (like SQS, DynamoDB Streams, or Kinesis) and a target (like Step Functions), with built-in filtering and optional enrichment (Lambda, Step Functions, API Gateway, or API Destinations) and zero custom polling glue code.',
       optionBreakdown: {
         a: 'Correct. EventBridge Pipes natively polls SQS, filters events, enriches via API Destinations, and invokes Step Functions without custom Lambda glue.',
-        b: 'Incorrect. SNS pushes to SQS rather than reading from SQS, and Step Functions cannot natively poll SQS with API enrichment without glue.',
-        c: 'Incorrect. AWS Glue DataBrew is a visual data-preparation tool for S3 datasets, not an event-driven SQS-to-Step-Functions pipe.',
-        d: 'Incorrect. Data Firehose delivers streaming data to S3/Redshift/OpenSearch and cannot poll SQS or trigger Step Functions directly.',
+        b: 'Incorrect. An EventBridge Event Bus cannot directly poll an SQS queue or perform API Destination enrichment before targeting Step Functions.',
+        c: 'Incorrect. AWS Glue streaming ETL reads from Kafka/Kinesis streams for data-lake transforms, not point-to-point SQS message enrichment into Step Functions.',
+        d: 'Incorrect. Data Firehose delivers streaming data to destinations like S3, Redshift, or OpenSearch and cannot poll SQS or trigger Step Functions directly.',
       },
       examClues: [
         'SQS source -> filter -> enrich -> Step Functions target',
@@ -248,7 +248,7 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
       },
       {
         id: 'c',
-        text: 'Use S3 Same-Region Replication (SRR) between the us-west-2 and eu-central-1 buckets.',
+        text: 'Configure S3 Same-Region Replication (SRR) with RTC between the us-west-2 and eu-central-1 buckets.',
       },
       {
         id: 'd',
@@ -256,7 +256,7 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
       },
       {
         id: 'e',
-        text: 'Create an Application Load Balancer in front of both S3 buckets for global Anycast routing.',
+        text: 'Configure an Amazon Route 53 latency-based routing record pointing directly to both regional S3 buckets.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -268,7 +268,7 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
         b: 'Correct. CRR + RTC delivers predictable 15-minute SLA replication and replication progress metrics.',
         c: 'Incorrect. Same-Region Replication only replicates within the same AWS Region, not across us-west-2 and eu-central-1.',
         d: 'Incorrect. Standard CRR does not include the 15-minute SLA; RTC is required for SLA-backed replication.',
-        e: 'Incorrect. ALBs are regional VPC resources and do not provide global Anycast routing to multi-Region S3 buckets.',
+        e: 'Incorrect. Route 53 cannot route one S3 endpoint name directly across two differently named regional buckets with MRAP-style active failover controls.',
       },
       examClues: [
         'Single global endpoint routing to closest healthy Region',
@@ -291,19 +291,19 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Use an Amazon SQS FIFO queue with accountId as the MessageGroupId, content-based deduplication enabled, and an attached FIFO Dead-Letter Queue (DLQ) with maxReceiveCount=3.',
+        text: 'Use an SQS FIFO queue with accountId MessageGroupId, content-based deduplication, and a FIFO DLQ (maxReceiveCount=3).',
       },
       {
         id: 'b',
-        text: 'Use an Amazon SQS Standard queue with a Standard DLQ and sort messages by timestamp in the consumer.',
+        text: 'Deploy an Amazon SQS Standard queue with a Standard DLQ (maxReceiveCount=3) and sort events by timestamp in consumers.',
       },
       {
         id: 'c',
-        text: 'Use an Amazon SNS Standard topic directly invoking an AWS Lambda function with max retry attempts set to 3.',
+        text: 'Configure an Amazon SNS Standard topic invoking an AWS Lambda function with max retry attempts of 3 and a Standard DLQ.',
       },
       {
         id: 'd',
-        text: 'Use an Amazon SQS FIFO queue with a single static MessageGroupId="all" and a Standard DLQ.',
+        text: 'Use an Amazon SQS FIFO queue with a single static MessageGroupId="all" and an attached Standard DLQ (maxReceiveCount=3).',
       },
     ],
     correctOptionIds: ['a'],
@@ -313,7 +313,7 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Per-account MessageGroupId preserves per-account order without head-of-line blocking across accounts, and FIFO DLQ matches the FIFO source.',
         b: 'Incorrect. SQS Standard provides best-effort ordering and at-least-once delivery, risking duplicates and out-of-order updates.',
-        c: 'Incorrect. SNS Standard topics do not guarantee strict ordering or exactly-once delivery.',
+        c: 'Incorrect. SNS Standard topics and asynchronous Lambda retries do not guarantee strict per-account ordering or exactly-once delivery.',
         d: 'Incorrect. A FIFO queue can only use a FIFO DLQ (not Standard), and a single global MessageGroupId would serialize every account behind one bottleneck.',
       },
       examClues: [
@@ -337,19 +337,19 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'AWS Global Accelerator with endpoint groups in both Regions and continuous health checks.',
+        text: 'Deploy AWS Global Accelerator with endpoint groups in both Regions and continuous health checks.',
       },
       {
         id: 'b',
-        text: 'Amazon Route 53 failover routing policy with a 60-second TTL.',
+        text: 'Configure an Amazon Route 53 failover routing policy with health checks and a 60-second DNS TTL.',
       },
       {
         id: 'c',
-        text: 'Amazon CloudFront in front of both ALBs using origin failover.',
+        text: 'Deploy an Amazon CloudFront distribution with an Origin Group failing over between both regional ALBs.',
       },
       {
         id: 'd',
-        text: 'Elastic IP addresses attached directly to each regional ALB.',
+        text: 'Replace both ALBs with Network Load Balancers assigned regional Elastic IPs and Route 53 latency records.',
       },
     ],
     correctOptionIds: ['a'],
@@ -360,7 +360,7 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
         a: 'Correct. Global Accelerator gives two static Anycast IPs and instant edge failover immune to client DNS caching.',
         b: 'Incorrect. Route 53 relies on DNS resolution; clients/ISPs that ignore short TTLs keep hitting the failed Region, and Route 53 does not provide static Anycast IPs.',
         c: 'Incorrect. CloudFront only supports HTTP/HTTPS (not general UDP/TCP game traffic) and does not provide two static Anycast IPs.',
-        d: 'Incorrect. ALBs do not support Elastic IPs (only NLBs support regional EIPs), and EIPs are regional rather than global Anycast.',
+        d: 'Incorrect. NLB Elastic IPs are regional per Availability Zone (not two global Anycast IPs), and Route 53 latency routing still suffers from client DNS caching during failover.',
       },
       examClues: [
         'Clients aggressively cache DNS records',
@@ -383,19 +383,19 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon RDS Multi-AZ DB Cluster (one writer instance and two readable standby instances across three AZs).',
+        text: 'Deploy an Amazon RDS for PostgreSQL Multi-AZ DB Cluster across three Availability Zones.',
       },
       {
         id: 'b',
-        text: 'Amazon RDS Multi-AZ DB Instance (one primary and one non-readable standby instance).',
+        text: 'Deploy an Amazon RDS for PostgreSQL Multi-AZ DB Instance with one primary and one standby instance.',
       },
       {
         id: 'c',
-        text: 'Single-AZ Amazon RDS instance with a single asynchronous read replica in another AZ.',
+        text: 'Deploy a Single-AZ Amazon RDS for PostgreSQL instance with two asynchronous read replicas in separate AZs.',
       },
       {
         id: 'd',
-        text: 'Amazon ElastiCache cluster in front of a Single-AZ RDS instance.',
+        text: 'Deploy a Single-AZ Amazon RDS for PostgreSQL instance fronted by an Amazon ElastiCache for Redis cluster.',
       },
     ],
     correctOptionIds: ['a'],
@@ -429,7 +429,7 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Create an AWS Backup plan covering EBS, RDS, and EFS with a cross-Region copy action to a vault in a secondary Region.',
+        text: 'Create an AWS Backup plan covering EBS, RDS, and EFS with cross-Region copy to a secondary Region vault.',
       },
       {
         id: 'b',
@@ -437,15 +437,15 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
       },
       {
         id: 'c',
-        text: 'Configure Amazon Data Lifecycle Manager (DLM) to copy RDS and EFS snapshots into S3 Glacier.',
+        text: 'Configure Amazon Data Lifecycle Manager (DLM) policies to copy EBS, RDS, and EFS snapshots cross-Region.',
       },
       {
         id: 'd',
-        text: 'Use an S3 bucket policy without Object Lock to store exported EBS snapshots.',
+        text: 'Export EBS, RDS, and EFS backups to an Amazon S3 bucket with Versioning and standard IAM deny policies.',
       },
       {
         id: 'e',
-        text: 'Grant backup administrators full delete permissions in IAM and rely on CloudTrail alerts.',
+        text: 'Enable AWS Backup Vault Lock in Governance mode and configure EventBridge alerts on CloudTrail delete calls.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -455,9 +455,9 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. AWS Backup unifies EBS, RDS, and EFS backup schedules plus automated cross-Region vault replication.',
         b: 'Correct. Vault Lock in Compliance mode enforces WORM immutability against deletion by admins or attackers.',
-        c: 'Incorrect. Amazon DLM manages EBS snapshots and AMIs only, not RDS or EFS backups.',
-        d: 'Incorrect. EBS snapshots are managed as incremental AWS blocks rather than plain S3 objects without Object Lock.',
-        e: 'Incorrect. Detective CloudTrail alerts do not prevent ransomware or a rogue admin from deleting backups.',
+        c: 'Incorrect. Amazon DLM manages EBS snapshots and AMIs only, not RDS databases or EFS file systems.',
+        d: 'Incorrect. Standard S3 Versioning and IAM deny policies without Compliance Object Lock can still be bypassed or deleted by compromised administrators, and EBS snapshots are not exported natively as S3 objects.',
+        e: 'Incorrect. Governance mode allows privileged administrators with bypass permissions to delete recovery points, and CloudTrail alerts are detective rather than preventive.',
       },
       examClues: [
         'Centralized backups across EBS, RDS, and EFS',
@@ -480,19 +480,19 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Pilot Light: continuously replicate the database to the DR Region (e.g., Aurora Global Database) while keeping application compute scaled to 0/minimal until Route 53 + Auto Scaling launches capacity on failover.',
+        text: 'Use Pilot Light with continuous cross-Region DB replication and DR Auto Scaling groups set to 0 capacity.',
       },
       {
         id: 'b',
-        text: 'Backup and Restore: store nightly database snapshots in S3 and provision the entire stack via CloudFormation only after a disaster.',
+        text: 'Use Backup and Restore by copying nightly database snapshots to DR and deploying via CloudFormation on failure.',
       },
       {
         id: 'c',
-        text: 'Multi-Site Active-Active: run 100% of production EC2 capacity continuously in both Regions simultaneously.',
+        text: 'Use Multi-Site Active-Active running 100% of production EC2 and database capacity continuously in both Regions.',
       },
       {
         id: 'd',
-        text: 'Single-AZ snapshot restore into a new VPC created manually during an outage.',
+        text: 'Use Backup and Restore with hourly AWS Backup cross-Region RDS snapshots and manual VPC creation during failover.',
       },
     ],
     correctOptionIds: ['a'],
@@ -503,7 +503,7 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
         a: 'Correct. Pilot Light maintains live data replication for low RPO while scaling compute only during failover to control cost.',
         b: 'Incorrect. Backup and Restore with nightly snapshots has an RPO up to 24 hours and an RTO often measured in hours.',
         c: 'Incorrect. Multi-Site Active-Active has near-zero RTO/RPO, but runs full duplicate compute continuously and violates the cost constraint.',
-        d: 'Incorrect. Manual VPC creation and snapshot restore cannot reliably achieve < 15-minute RTO or < 5-minute RPO.',
+        d: 'Incorrect. Hourly snapshots yield up to a 60-minute RPO (violating < 5 minutes) and manual VPC creation plus snapshot restore cannot meet < 15-minute RTO.',
       },
       examClues: [
         'RPO < 5 minutes and RTO < 15 minutes',
@@ -525,19 +525,19 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable ELB health checks on the Auto Scaling group and configure the ALB target group health check to probe /health for HTTP 200.',
+        text: 'Set Auto Scaling HealthCheckType to ELB and configure the ALB target group check on /health for HTTP 200.',
       },
       {
         id: 'b',
-        text: 'Switch the Auto Scaling group health check grace period to 0 seconds.',
+        text: 'Reduce the Auto Scaling group HealthCheckGracePeriod from 300 seconds to 0 seconds with EC2 health checks.',
       },
       {
         id: 'c',
-        text: 'Enable detailed CloudWatch 1-minute EC2 CPU monitoring on the Auto Scaling group.',
+        text: 'Enable 1-minute CloudWatch detailed monitoring and attach a target tracking alarm on CPUUtilization.',
       },
       {
         id: 'd',
-        text: 'Move all instances into a single Availability Zone so the ALB monitors them faster.',
+        text: 'Configure an Amazon Route 53 HTTP health check on /health and attach it directly to the EC2 Auto Scaling group.',
       },
     ],
     correctOptionIds: ['a'],
@@ -546,9 +546,9 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
         'By default, EC2 Auto Scaling relies only on EC2 instance status checks, which do not inspect application-level health. Switching the ASG HealthCheckType to ELB causes Auto Scaling to terminate and replace any instance marked unhealthy by the ALB target group /health probe.',
       optionBreakdown: {
         a: 'Correct. Setting ASG health check type to ELB ties instance replacement directly to the ALB application /health check.',
-        b: 'Incorrect. A 0-second grace period prematurely kills newly booting instances before the JVM finishes starting.',
-        c: 'Incorrect. Deadlocked JVMs often show normal or 0% CPU and CloudWatch CPU metrics do not replace ELB health checks.',
-        d: 'Incorrect. Reducing to a single AZ destroys Multi-AZ fault tolerance and has no effect on health-check detection.',
+        b: 'Incorrect. A 0-second grace period with EC2 health checks still ignores HTTP 500 errors and prematurely kills booting JVM instances.',
+        c: 'Incorrect. Deadlocked JVMs often show normal or 0% CPU, and CloudWatch CPU scaling policies do not replace unhealthy individual instances.',
+        d: 'Incorrect. Route 53 health checks monitor public DNS endpoints rather than individual private ASG instances and cannot trigger ASG instance replacement.',
       },
       examClues: [
         'EC2 status checks pass yet HTTP /health returns HTTP 500',
@@ -570,7 +570,7 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Fan-out architecture: publish OrderConfirmed events to an Amazon SNS topic subscribed to three separate Amazon SQS queues (one per downstream service).',
+        text: 'Publish OrderConfirmed events to an Amazon SNS topic with three separate Amazon SQS queue subscriptions.',
       },
       {
         id: 'b',
@@ -578,11 +578,11 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
       },
       {
         id: 'c',
-        text: 'Have checkout make synchronous REST calls sequentially to Inventory, Shipping, and Billing.',
+        text: 'Invoke Inventory, Shipping, and Billing endpoints synchronously via REST API calls from the checkout service.',
       },
       {
         id: 'd',
-        text: 'Use Amazon SNS HTTP/S subscriptions directly to Billing without buffering.',
+        text: 'Publish OrderConfirmed events to an Amazon SNS topic subscribed directly to HTTP/S endpoints for all services.',
       },
     ],
     correctOptionIds: ['a'],
@@ -615,23 +615,23 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Place Amazon RDS Proxy in front of the Aurora cluster and update Lambda functions to connect to the RDS Proxy endpoint.',
+        text: 'Deploy Amazon RDS Proxy in front of the Aurora cluster and point Lambda functions to the proxy endpoint.',
       },
       {
         id: 'b',
-        text: 'Store database credentials in AWS Secrets Manager and attach an IAM role allowing Lambda/RDS Proxy IAM authentication.',
+        text: 'Store DB credentials in AWS Secrets Manager and configure an IAM role for RDS Proxy authentication.',
       },
       {
         id: 'c',
-        text: 'Move Lambda functions out of the VPC and enable public access on the Aurora writer instance.',
+        text: 'Remove VPC configuration from the Lambda functions and enable PubliclyAccessible on the Aurora writer.',
       },
       {
         id: 'd',
-        text: 'Add an Application Load Balancer in front of the Aurora cluster to pool TCP SQL connections.',
+        text: 'Place a Network Load Balancer in front of the Aurora cluster to multiplex and pool MySQL TCP connections.',
       },
       {
         id: 'e',
-        text: 'Replace Aurora with Amazon Redshift Serverless for single-row OLTP updates.',
+        text: 'Increase max_connections in the Aurora parameter group and disable connection reuse across Lambda invocations.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -642,8 +642,8 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
         a: 'Correct. RDS Proxy pools and shares DB connections across Lambda bursts and handles Aurora failovers transparently.',
         b: 'Correct. RDS Proxy integrates with Secrets Manager and IAM authentication to authenticate cleanly without hardcoding secrets.',
         c: 'Incorrect. Publicly exposing Aurora violates security best practices and does not fix connection exhaustion.',
-        d: 'Incorrect. ALBs only route HTTP/HTTPS Layer 7 requests and cannot pool MySQL protocol connections.',
-        e: 'Incorrect. Redshift Serverless is an OLAP analytical data warehouse, not a transactional OLTP database.',
+        d: 'Incorrect. Network Load Balancers forward TCP connections 1:1 to targets without multiplexing/pooling SQL sessions or speeding Aurora writer failover.',
+        e: 'Incorrect. Raising max_connections still exhausts database memory/CPU under Lambda bursts and does not speed up 30-second client failover recovery.',
       },
       examClues: [
         'Concurrent Lambda executions exhaust database max_connections',
@@ -666,19 +666,19 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable S3 Versioning and configure S3 MFA Delete on the bucket using the bucket owner root account.',
+        text: 'Enable S3 Versioning and S3 MFA Delete on the bucket using the AWS account root credentials.',
       },
       {
         id: 'b',
-        text: 'Enable S3 Transfer Acceleration and S3 Intelligent-Tiering.',
+        text: 'Require aws:MultiFactorAuthPresent in the S3 bucket policy without enabling S3 Versioning.',
       },
       {
         id: 'c',
-        text: 'Attach an S3 Lifecycle rule that expires current versions after 1 day.',
+        text: 'Enable S3 Versioning with an S3 Lifecycle rule that permanently deletes noncurrent versions after 1 day.',
       },
       {
         id: 'd',
-        text: 'Turn on S3 Server Access Logging to restore deleted files automatically.',
+        text: 'Enable S3 Server Access Logging and AWS CloudTrail data events without enabling S3 Versioning.',
       },
     ],
     correctOptionIds: ['a'],
@@ -687,9 +687,9 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
         'S3 Versioning turns standard DELETE requests into reversible delete markers and preserves previous versions on overwrites. Adding MFA Delete requires a valid MFA token to permanently delete any object version or suspend versioning.',
       optionBreakdown: {
         a: 'Correct. S3 Versioning preserves prior versions and MFA Delete prevents irreversible version deletion without MFA.',
-        b: 'Incorrect. Transfer Acceleration speeds uploads and Intelligent-Tiering optimizes cost; neither protects against accidental deletes.',
-        c: 'Incorrect. Expiring versions after 1 day removes safety history rather than protecting it.',
-        d: 'Incorrect. Access logging records requests for auditing; it cannot restore deleted object data.',
+        b: 'Incorrect. Without S3 Versioning, accidental overwrites still destroy objects immediately and there are no preserved versions to guard with MFA Delete.',
+        c: 'Incorrect. Expiring noncurrent versions after 1 day purges recovery history rather than protecting it with an extra MFA factor.',
+        d: 'Incorrect. Access logging and CloudTrail data events only audit requests; without S3 Versioning, deleted objects cannot be recovered.',
       },
       examClues: [
         'Guard against accidental overwrites and deletions',
@@ -711,19 +711,19 @@ export const DOMAIN_2_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'AWS Step Functions Standard Workflow orchestrating the ECS task (.sync), Lambda functions, and SNS notifications.',
+        text: 'Use an AWS Step Functions Standard Workflow with ECS .sync integration, Lambda tasks, and SNS.',
       },
       {
         id: 'b',
-        text: 'AWS Step Functions Express Workflow running synchronously via API Gateway.',
+        text: 'Configure an AWS Step Functions Express Workflow triggered synchronously via Amazon API Gateway.',
       },
       {
         id: 'c',
-        text: 'An Amazon EventBridge scheduled cron rule polling S3 every 5 minutes.',
+        text: 'Configure an Amazon EventBridge Scheduler rule polling S3 every 5 minutes to trigger each stage.',
       },
       {
         id: 'd',
-        text: 'A single AWS Lambda function chaining HTTP calls to ECS.',
+        text: 'Orchestrate all four stages synchronously inside a single AWS Lambda function with a 15-minute timeout.',
       },
     ],
     correctOptionIds: ['a'],

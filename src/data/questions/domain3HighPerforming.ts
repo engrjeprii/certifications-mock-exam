@@ -12,19 +12,19 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Store the datasets in Amazon S3 Tables (table buckets) using native Apache Iceberg support with automated table compaction and snapshot management.',
+        text: 'Migrate the Iceberg datasets into Amazon S3 Tables buckets with managed table maintenance enabled.',
       },
       {
         id: 'b',
-        text: 'Move the small Parquet files into S3 Glacier Instant Retrieval with S3 Transfer Acceleration.',
+        text: 'Transition the daily Parquet partitions to Amazon S3 Glacier Instant Retrieval using S3 Lifecycle rules.',
       },
       {
         id: 'c',
-        text: 'Attach Amazon EFS in Max I/O mode to Athena to avoid small-file S3 listing overhead.',
+        text: 'Configure an Amazon S3 Express One Zone directory bucket as the Spark warehouse with S3 Versioning.',
       },
       {
         id: 'd',
-        text: 'Enable S3 Versioning and S3 Intelligent-Tiering on a standard general-purpose bucket.',
+        text: 'Enable S3 Intelligent-Tiering and S3 Inventory reports on the existing general-purpose S3 bucket.',
       },
     ],
     correctOptionIds: ['a'],
@@ -32,10 +32,10 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
       whyCorrect:
         'Amazon S3 Tables is purpose-built cloud storage natively optimized for Apache Iceberg tabular data. It automates continuous small-file compaction, snapshot expiration, and unreferenced file cleanup—delivering up to 3x faster query performance and 10x higher transactions per second with zero custom maintenance pipelines.',
       optionBreakdown: {
-        a: 'Correct. S3 Tables natively stores Apache Iceberg tables and automates compaction, snapshot expiration, and cleanup.',
-        b: 'Incorrect. Glacier Instant Retrieval does not compact small files or optimize Iceberg metadata; it only changes storage pricing.',
-        c: 'Incorrect. Amazon Athena queries object stores via connectors and does not mount EFS as a data lake store.',
-        d: 'Incorrect. Standard buckets with Versioning and Intelligent-Tiering do not perform Iceberg small-file compaction.',
+        a: 'Correct. Amazon S3 Tables natively stores Apache Iceberg tables and automates compaction, snapshot expiration, and unreferenced file cleanup.',
+        b: 'Incorrect. S3 Glacier Instant Retrieval changes storage tier pricing but does not compact small Parquet files or expire Iceberg snapshots.',
+        c: 'Incorrect. S3 Express One Zone lowers object request latency in one AZ but does not perform automated Iceberg compaction or snapshot expiration.',
+        d: 'Incorrect. S3 Intelligent-Tiering optimizes storage cost and S3 Inventory lists objects daily, but neither compacts Iceberg files or expires snapshots.',
       },
       examClues: [
         'Transactional data lake queried by Athena and Spark',
@@ -58,19 +58,19 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon S3 Vectors using S3 vector buckets and native vector indexes.',
+        text: 'Store embeddings in Amazon S3 Vectors using S3 vector buckets and native vector indexes.',
       },
       {
         id: 'b',
-        text: 'Amazon S3 Glacier Flexible Retrieval with S3 Select.',
+        text: 'Store normalized embedding arrays in Amazon DynamoDB tables with Global Secondary Indexes.',
       },
       {
         id: 'c',
-        text: 'Amazon ElastiCache for Memcached storing flat JSON embedding files.',
+        text: 'Index the embedding documents in a provisioned Amazon OpenSearch Service cluster with dedicated master nodes.',
       },
       {
         id: 'd',
-        text: 'Amazon RDS for MySQL performing full-table cosine similarity scans.',
+        text: 'Write Parquet embedding files to standard S3 buckets and run full-scan cosine similarity in Amazon Athena.',
       },
     ],
     correctOptionIds: ['a'],
@@ -79,9 +79,9 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
         'Amazon S3 Vectors brings native vector storage and similarity search directly to S3, supporting up to 2 billion vectors per index with sub-second (~100 ms) query latencies and seamless integration with Amazon Bedrock Knowledge Bases and OpenSearch—without managing always-on vector DB clusters.',
       optionBreakdown: {
         a: 'Correct. S3 Vectors natively stores and queries billions of AI embeddings at ~100 ms latency inside S3.',
-        b: 'Incorrect. Glacier Flexible Retrieval requires asynchronous hours-long restores and cannot serve 100 ms vector queries.',
-        c: 'Incorrect. Memcached has no native k-NN/ANN vector similarity search indexing and loses data on node failure.',
-        d: 'Incorrect. Full-table scans over 500M vectors in RDS MySQL take minutes, not 100 ms.',
+        b: 'Incorrect. DynamoDB GSIs support exact key lookups and range queries, not native high-dimensional approximate nearest-neighbor vector similarity search.',
+        c: 'Incorrect. Provisioned OpenSearch Service requires managing an always-on cluster of data and master nodes rather than querying vector indexes natively in object storage.',
+        d: 'Incorrect. Scanning 500 million vector rows in Amazon Athena takes seconds to minutes rather than achieving ~100 ms similarity search latency.',
       },
       examClues: [
         '500 million document embeddings with ~100 ms similarity search',
@@ -104,19 +104,19 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon S3 Express One Zone using an S3 directory bucket co-located in the same Availability Zone.',
+        text: 'Store the checkpoints in an Amazon S3 Express One Zone directory bucket in that Availability Zone.',
       },
       {
         id: 'b',
-        text: 'Amazon S3 Standard with S3 Transfer Acceleration enabled.',
+        text: 'Use an Amazon S3 general-purpose bucket in S3 Standard with S3 Transfer Acceleration enabled.',
       },
       {
         id: 'c',
-        text: 'Amazon S3 Standard-Infrequent Access (Standard-IA) with multi-part uploads.',
+        text: 'Store checkpoints in Amazon S3 One Zone-IA inside a general-purpose bucket in the same Region.',
       },
       {
         id: 'd',
-        text: 'Amazon S3 One Zone-IA in a general-purpose bucket.',
+        text: 'Configure Amazon S3 Intelligent-Tiering with the Archive Instant Access tier on a general-purpose bucket.',
       },
     ],
     correctOptionIds: ['a'],
@@ -126,8 +126,8 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. S3 Express One Zone delivers single-digit millisecond latency by storing directory buckets in the same AZ as compute.',
         b: 'Incorrect. S3 Standard averages tens of milliseconds, and Transfer Acceleration only speeds WAN internet uploads via CloudFront edge locations.',
-        c: 'Incorrect. Standard-IA has the same latency profile as Standard plus minimum storage duration/retrieval fees, unsuitable for frequent ML checkpoints.',
-        d: 'Incorrect. S3 One Zone-IA is an infrequent-access cold tier, not the high-speed S3 Express One Zone directory bucket class.',
+        c: 'Incorrect. S3 One Zone-IA is an infrequent-access cold tier with higher retrieval fees and tens-of-milliseconds latency, not S3 Express One Zone.',
+        d: 'Incorrect. S3 Intelligent-Tiering in a general-purpose bucket delivers S3 Standard latency (tens of milliseconds) rather than consistent single-digit millisecond access.',
       },
       examClues: [
         'EC2 cluster inside a single Availability Zone',
@@ -150,19 +150,19 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable AWS Lambda SnapStart on the published Python function versions.',
+        text: 'Configure AWS Lambda SnapStart for PublishedVersions on the Python 3.12 Lambda function.',
       },
       {
         id: 'b',
-        text: 'Increase Lambda ephemeral /tmp storage to 10 GB.',
+        text: 'Increase Lambda function memory to 10,240 MB and configure 10 GB of ephemeral /tmp storage.',
       },
       {
         id: 'c',
-        text: 'Move the Lambda function inside a private VPC subnet without NAT.',
+        text: 'Place the Lambda function in a private VPC subnet and attach an Amazon EFS access point for imports.',
       },
       {
         id: 'd',
-        text: 'Configure an Amazon SQS queue in front of the synchronous API Gateway call.',
+        text: 'Configure an Application Load Balancer with target health checks calling the Lambda alias every minute.',
       },
     ],
     correctOptionIds: ['a'],
@@ -171,9 +171,9 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
         'AWS Lambda SnapStart (supporting Java, Python, and .NET runtimes) takes a Firecracker microVM memory and disk snapshot after the init phase when a version is published, restoring subsequent cold-start invocations from the cached snapshot in sub-second time without paying for idle Provisioned Concurrency.',
       optionBreakdown: {
         a: 'Correct. Lambda SnapStart supports Python, .NET, and Java to cut init-heavy cold starts from seconds to sub-second without idle compute cost.',
-        b: 'Incorrect. Ephemeral /tmp size does not speed up Python module import initialization.',
-        c: 'Incorrect. VPC placement has no benefit to cold-start import latency and without NAT/endpoints can break outbound dependencies.',
-        d: 'Incorrect. SQS turns a synchronous API into asynchronous messaging rather than fixing Lambda cold-start latency.',
+        b: 'Incorrect. Increasing memory and /tmp storage adds CPU and disk space, but heavy Python library initialization still triggers multi-second cold starts without SnapStart.',
+        c: 'Incorrect. Loading large Python packages dynamically over EFS at runtime increases cold-start I/O latency and adds VPC ENI setup complexity.',
+        d: 'Incorrect. Periodic ALB health checks only keep one execution environment warm and do not prevent 4-second cold starts when traffic scales out.',
       },
       examClues: [
         'Python Lambda loading large libraries during initialization',
@@ -196,23 +196,23 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Pre-configure DynamoDB Warm Throughput on the table ahead of the sale to pre-warm partitions for 120,000 RPS.',
+        text: 'Pre-configure DynamoDB Warm Throughput on the table for 120,000 read requests per second.',
       },
       {
         id: 'b',
-        text: 'Deploy Amazon DynamoDB Accelerator (DAX) in front of the table to cache the hot read items in memory with microsecond latency.',
+        text: 'Deploy Amazon DynamoDB Accelerator (DAX) in front of the table for hot item reads.',
       },
       {
         id: 'c',
-        text: 'Switch DynamoDB from On-Demand to Provisioned capacity set to 100 RCU with auto scaling disabled.',
+        text: 'Switch the table to Provisioned mode with 120,000 RCU configured on a Global Secondary Index only.',
       },
       {
         id: 'd',
-        text: 'Place Amazon CloudFront directly in front of the DynamoDB endpoint URL.',
+        text: 'Enable DynamoDB Auto Scaling with a 70% target utilization policy on a 100 RCU Provisioned table.',
       },
       {
         id: 'e',
-        text: 'Convert all GetItem calls into full-table Scan operations with parallel segments.',
+        text: 'Replicate the DynamoDB table into two additional Regions using DynamoDB Global Tables.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -222,9 +222,9 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Pre-setting Warm Throughput pre-scales DynamoDB partitions before an instant 100x+ surge.',
         b: 'Correct. DAX absorbs repeated hot-key reads in memory at microsecond latency with zero application API rewrite.',
-        c: 'Incorrect. Fixed 100 RCU guarantees immediate throttling at 120,000 RPS.',
-        d: 'Incorrect. CloudFront cannot front DynamoDB AWS SDK APIs with SigV4 per-item caching directly like DAX.',
-        e: 'Incorrect. Parallel Scans consume massive RCUs across the whole table instead of efficiently caching 500 hot items.',
+        c: 'Incorrect. Scaling a GSI alone does not pre-warm the base table partitions, and neither provides microsecond in-memory caching.',
+        d: 'Incorrect. Target-tracking auto scaling reacts over several minutes and cannot scale from 100 RCU to 120,000 RPS for an instantaneous surge.',
+        e: 'Incorrect. Global Tables replicate writes across Regions for disaster recovery or geo-locality, not microsecond caching or single-Region burst pre-warming.',
       },
       examClues: [
         'Instantaneous surge from 100 to 120,000 RPS',
@@ -247,7 +247,7 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Configure an Amazon Aurora zero-ETL integration with Amazon Redshift.',
+        text: 'Create an Amazon Aurora MySQL zero-ETL integration with Amazon Redshift.',
       },
       {
         id: 'b',
@@ -255,11 +255,11 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
       },
       {
         id: 'c',
-        text: 'Point Amazon Redshift directly at the Aurora writer endpoint using federated queries for every dashboard refresh.',
+        text: 'Query the Aurora writer endpoint directly from Redshift using federated queries on each dashboard load.',
       },
       {
         id: 'd',
-        text: 'Use Amazon DMS with full-load-only mode triggered once per night.',
+        text: 'Configure AWS DMS with continuous CDC tasks writing Parquet files to Amazon S3 for Redshift Spectrum.',
       },
     ],
     correctOptionIds: ['a'],
@@ -270,7 +270,7 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
         a: 'Correct. Aurora zero-ETL with Redshift streams transactional changes continuously within seconds and requires zero ETL pipelines.',
         b: 'Incorrect. Hourly Glue jobs have 1-hour latency and add pipeline maintenance overhead.',
         c: 'Incorrect. Federated queries hit the live OLTP Aurora writer for every dashboard query, risking production database contention.',
-        d: 'Incorrect. Nightly full loads have 24-hour latency and still require managing DMS replication instances.',
+        d: 'Incorrect. Using AWS DMS with S3 staging requires managing replication instances and S3 ingestion pipelines, violating the zero-pipeline requirement.',
       },
       examClues: [
         'Near-real-time reporting in Redshift on Aurora data within seconds',
@@ -292,19 +292,19 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon EBS io2 Block Express volume.',
+        text: 'Attach an Amazon EBS io2 Block Express volume provisioned for 200,000 IOPS.',
       },
       {
         id: 'b',
-        text: 'Amazon EBS gp3 volume scaled to maximum provisioned IOPS.',
+        text: 'Attach an Amazon EBS gp3 volume configured at its maximum provisioned IOPS and throughput.',
       },
       {
         id: 'c',
-        text: 'Amazon EC2 NVMe Instance Store volume.',
+        text: 'Mount an Amazon EC2 local NVMe Instance Store volume directly on the Nitro host.',
       },
       {
         id: 'd',
-        text: 'Amazon EBS st1 (Throughput Optimized HDD) volume.',
+        text: 'Attach an Amazon EBS gp2 volume sized to 16 TiB to maximize baseline IOPS performance.',
       },
     ],
     correctOptionIds: ['a'],
@@ -313,9 +313,9 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
         'Amazon EBS io2 Block Express delivers up to 256,000 IOPS, 4,000 MB/s throughput, sub-millisecond latency, and 99.999% durability—making it the only persistent EBS volume capable of 200,000 IOPS on a single volume.',
       optionBreakdown: {
         a: 'Correct. io2 Block Express scales up to 256,000 IOPS and 4,000 MB/s with 99.999% persistent durability.',
-        b: 'Incorrect. EBS gp3 caps at 16,000 IOPS and 1,000 MB/s per volume.',
+        b: 'Incorrect. EBS gp3 caps at 16,000 IOPS and 1,000 MB/s per volume with 99.8%–99.9% durability, well short of 200,000 IOPS and 99.999%.',
         c: 'Incorrect. Instance Store is ephemeral (data is lost on instance stop/hardware failure) and violates the persistent volume requirement.',
-        d: 'Incorrect. st1 is a magnetic HDD volume capped at ~500 IOPS/500 MB/s for sequential throughput, not sub-ms 200k IOPS.',
+        d: 'Incorrect. Even a 16 TiB gp2 volume is capped at 16,000 IOPS and 250 MB/s throughput, far below 200,000 IOPS and 4,000 MB/s.',
       },
       examClues: [
         'Persistent block volume',
@@ -338,19 +338,19 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon FSx for Lustre linked directly to the Amazon S3 bucket via a data repository association.',
+        text: 'Deploy Amazon FSx for Lustre linked to the S3 bucket using a data repository association.',
       },
       {
         id: 'b',
-        text: 'Amazon EFS Standard with Bursting Throughput mode.',
+        text: 'Mount an Amazon EFS file system across all EC2 instances using Elastic Throughput mode.',
       },
       {
         id: 'c',
-        text: 'Amazon FSx for Windows File Server mounted over SMB.',
+        text: 'Deploy Amazon FSx for Windows File Server in Multi-AZ mode and mount shares on the Linux nodes.',
       },
       {
         id: 'd',
-        text: 'Amazon EBS Multi-Attach gp3 volumes mounted concurrently on all 200 Linux nodes.',
+        text: 'Attach an Amazon EBS io2 Multi-Attach volume across all EC2 compute instances in the cluster.',
       },
     ],
     correctOptionIds: ['a'],
@@ -359,9 +359,9 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
         'Amazon FSx for Lustre is built for high-performance computing (HPC) and ML workloads needing sub-millisecond POSIX access at hundreds of GB/s, and natively integrates with Amazon S3 via bidirectional data repository associations.',
       optionBreakdown: {
         a: 'Correct. FSx for Lustre provides HPC-grade POSIX throughput and native S3 synchronization.',
-        b: 'Incorrect. EFS Bursting scales much lower than Lustre for extreme HPC throughput and does not natively sync datasets from/to S3.',
-        c: 'Incorrect. FSx for Windows is built for Windows SMB workloads, not Linux HPC POSIX clusters.',
-        d: 'Incorrect. EBS Multi-Attach supports only io1/io2 (not gp3), caps at 16 Nitro instances in one AZ, and lacks a cluster-aware filesystem without extra software.',
+        b: 'Incorrect. Amazon EFS does not natively sync datasets from/to S3 via data repository associations and delivers lower peak throughput than Lustre for HPC.',
+        c: 'Incorrect. FSx for Windows File Server targets SMB Windows workloads and lacks native S3 data repository sync and Lustre-scale parallel HPC throughput.',
+        d: 'Incorrect. EBS Multi-Attach supports at most 16 Nitro instances in one AZ, lacks a cluster-aware POSIX file system, and does not sync natively with S3.',
       },
       examClues: [
         '200 TB in Amazon S3',
@@ -384,23 +384,23 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Place Amazon CloudFront in front of the origin to cache static assets and cacheable home-page responses at global edge locations.',
+        text: 'Place Amazon CloudFront in front of the origin to cache static assets and home-page responses.',
       },
       {
         id: 'b',
-        text: 'Add Amazon ElastiCache (Valkey or Redis OSS) as a lazy-loading/cache-aside layer in front of Aurora for personalized feed query results.',
+        text: 'Deploy Amazon ElastiCache for Valkey as a cache-aside layer for personalized feed query results.',
       },
       {
         id: 'c',
-        text: 'Add Amazon DynamoDB Accelerator (DAX) directly in front of Aurora PostgreSQL.',
+        text: 'Deploy Amazon DynamoDB Accelerator (DAX) in front of the Aurora PostgreSQL cluster endpoints.',
       },
       {
         id: 'd',
-        text: 'Enable S3 Transfer Acceleration on the Aurora cluster endpoint.',
+        text: 'Enable Amazon S3 Transfer Acceleration and HTTP caching on the Aurora PostgreSQL writer instance.',
       },
       {
         id: 'e',
-        text: 'Replace the ALB with a Network Load Balancer to cache SQL query outputs.',
+        text: 'Create an Amazon API Gateway HTTP API stage cache in front of the Aurora PostgreSQL read replicas.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -410,9 +410,9 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. CloudFront offloads global static/edge traffic right at AWS edge locations.',
         b: 'Correct. ElastiCache (Valkey/Redis) caches SQL query results, cutting Aurora CPU load dramatically.',
-        c: 'Incorrect. DAX only caches Amazon DynamoDB API calls, not Aurora PostgreSQL SQL queries.',
-        d: 'Incorrect. S3 Transfer Acceleration only applies to S3 buckets, not Aurora endpoints.',
-        e: 'Incorrect. Network Load Balancers forward TCP/UDP packets and perform no response caching.',
+        c: 'Incorrect. DAX only caches Amazon DynamoDB API calls and cannot cache Aurora PostgreSQL SQL queries.',
+        d: 'Incorrect. S3 Transfer Acceleration accelerates uploads to S3 buckets and cannot cache Aurora SQL queries.',
+        e: 'Incorrect. API Gateway HTTP APIs do not support built-in stage response caching and cannot front raw PostgreSQL connections.',
       },
       examClues: [
         'Static HTML/images served globally',
@@ -435,19 +435,19 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Launch the instances in a Cluster Placement Group inside a single Availability Zone with Elastic Fabric Adapter (EFA) enabled.',
+        text: 'Launch instances in a Cluster Placement Group in one AZ with Elastic Fabric Adapter (EFA) enabled.',
       },
       {
         id: 'b',
-        text: 'Launch the instances in a Spread Placement Group spanning three Availability Zones.',
+        text: 'Launch instances in a Spread Placement Group spanning three Availability Zones with Enhanced Networking.',
       },
       {
         id: 'c',
-        text: 'Launch the instances in a Partition Placement Group with Enhanced Networking disabled.',
+        text: 'Launch instances in a Partition Placement Group across multiple racks with standard ENA interfaces.',
       },
       {
         id: 'd',
-        text: 'Connect the instances across two VPCs via AWS Site-to-Site VPN.',
+        text: 'Connect instances across two Regions using an AWS Transit Gateway inter-Region peering attachment.',
       },
     ],
     correctOptionIds: ['a'],
@@ -456,9 +456,9 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
         'A Cluster Placement Group packs EC2 instances close together inside a single AZ for low-latency, high-throughput 100+ Gbps networking, and Elastic Fabric Adapter (EFA) provides OS-bypass capabilities tailored for tightly coupled MPI/HPC workloads.',
       optionBreakdown: {
         a: 'Correct. Cluster Placement Group + EFA delivers the lowest latency and highest throughput for tightly coupled MPI jobs.',
-        b: 'Incorrect. Spread Placement Groups isolate instances across distinct hardware racks (max 7 per AZ) for high availability, increasing network distance.',
-        c: 'Incorrect. Partition Placement Groups isolate large distributed Hadoop/Cassandra/Kafka topologies across racks, not tightly coupled single-hop MPI.',
-        d: 'Incorrect. Site-to-Site VPN adds IPsec encryption overhead and much higher latency.',
+        b: 'Incorrect. Spread Placement Groups isolate instances across distinct hardware for availability rather than low-latency packing, and multi-AZ adds latency.',
+        c: 'Incorrect. Partition Placement Groups isolate large distributed analytics fleets across racks rather than providing tightly coupled single-hop EFA networking.',
+        d: 'Incorrect. Cross-Region Transit Gateway peering introduces tens of milliseconds of WAN latency and does not support OS-bypass EFA.',
       },
       examClues: [
         'Tightly coupled MPI workloads across 32 EC2 instances',
@@ -480,19 +480,19 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Provision an AWS Direct Connect 10 Gbps+ dedicated connection with a Direct Connect Gateway connected to AWS Transit Gateways.',
+        text: 'Provision a 10 Gbps+ AWS Direct Connect link with a Direct Connect Gateway and Transit Gateways.',
       },
       {
         id: 'b',
-        text: 'Create 15 parallel AWS Site-to-Site VPN connections over the public internet.',
+        text: 'Configure 15 parallel AWS Site-to-Site VPN connections with ECMP routing over the public internet.',
       },
       {
         id: 'c',
-        text: 'Order an AWS Snowball Edge appliance every morning for daily 60 TB transfers.',
+        text: 'Order daily AWS Snowball Edge Storage Optimized appliances shipped via carrier to the studio.',
       },
       {
         id: 'd',
-        text: 'Deploy an S3 VPC Gateway Endpoint inside the on-premises router.',
+        text: 'Create full-mesh VPC peering across all 15 VPCs and terminate a 1 Gbps internet VPN on one hub VPC.',
       },
     ],
     correctOptionIds: ['a'],
@@ -501,9 +501,9 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
         'AWS Direct Connect provides dedicated private fiber connectivity (10 Gbps / 100 Gbps) bypassing public internet congestion and jitter. Pairing a Direct Connect Gateway with AWS Transit Gateways provides centralized multi-VPC, multi-Region hub routing.',
       optionBreakdown: {
         a: 'Correct. Direct Connect + Direct Connect Gateway + Transit Gateway gives dedicated high bandwidth and clean multi-VPC routing.',
-        b: 'Incorrect. Site-to-Site VPN still traverses the congested 1 Gbps public internet link with unpredictable jitter.',
+        b: 'Incorrect. Site-to-Site VPN still traverses the congested 1 Gbps public internet link with unpredictable jitter and lacks dedicated 10 Gbps+ private bandwidth.',
         c: 'Incorrect. Physical Snowball shipping takes days per round-trip and cannot meet daily continuous network transfer needs.',
-        d: 'Incorrect. S3 VPC Gateway Endpoints exist only inside an AWS VPC, not on-premises routers.',
+        d: 'Incorrect. VPC peering is non-transitive so on-premises traffic cannot traverse it to other VPCs, and the 1 Gbps internet VPN remains congested.',
       },
       examClues: [
         'Dedicated, consistent 10 Gbps+ bandwidth from on-premises',
@@ -525,23 +525,23 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Lambda Managed Instances run Lambda functions on AWS-managed EC2 compute infrastructure while retaining the Lambda programming and invocation model.',
+        text: 'Functions run on AWS-managed EC2 compute while keeping the Lambda programming and invocation model.',
       },
       {
         id: 'b',
-        text: 'Teams can choose specialized EC2 instance families (such as memory-optimized or accelerator-backed compute) without managing OS patching or cluster scaling.',
+        text: 'Teams select specialized EC2 instance families while AWS manages OS patching and capacity scaling.',
       },
       {
         id: 'c',
-        text: 'Developers must manually SSH into each EC2 host to install systemd daemons and poll SQS.',
+        text: 'Developers SSH into each underlying EC2 instance to configure systemd workers and poll Amazon SQS manually.',
       },
       {
         id: 'd',
-        text: 'Lambda Managed Instances restricts memory strictly to the legacy 10 GB standard Lambda ceiling.',
+        text: 'Lambda Managed Instances limit function memory strictly to the standard 10 GB single-sandbox allocation.',
       },
       {
         id: 'e',
-        text: 'Lambda Managed Instances can only be invoked via Amazon RDS stored procedures.',
+        text: 'Functions on Lambda Managed Instances can only be triggered by Amazon RDS stored procedures and triggers.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -551,7 +551,7 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. It preserves the serverless Lambda invocation model while running on AWS-managed EC2 compute.',
         b: 'Correct. It unlocks specialized EC2 instance configurations without forcing teams to manage EC2 infrastructure.',
-        c: 'Incorrect. AWS manages the EC2 hosts, OS lifecycle, and scaling automatically.',
+        c: 'Incorrect. AWS manages the EC2 hosts, OS lifecycle, and event-source polling automatically without SSH administration.',
         d: 'Incorrect. Running on specialized EC2 compute overcomes standard single-container resource ceilings.',
         e: 'Incorrect. Standard Lambda event sources and invocation APIs continue to work normally.',
       },
@@ -576,19 +576,19 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon EFS with Elastic Throughput mode.',
+        text: 'Configure the Amazon EFS file system to use Elastic Throughput mode across mount targets.',
       },
       {
         id: 'b',
-        text: 'Amazon EFS with Provisioned Throughput fixed at 10 MiB/s.',
+        text: 'Configure Amazon EFS with Provisioned Throughput fixed at 10 MiB/s across all mount targets.',
       },
       {
         id: 'c',
-        text: 'Amazon EBS gp3 attached via EFS mount targets.',
+        text: 'Configure Amazon EFS with Bursting Throughput mode and store 10 GB of active CMS files.',
       },
       {
         id: 'd',
-        text: 'Amazon S3 mounted via s3fs-fuse for concurrent POSIX file locking.',
+        text: 'Mount an Amazon S3 bucket inside each Fargate task using s3fs-fuse with POSIX file locking.',
       },
     ],
     correctOptionIds: ['a'],
@@ -598,8 +598,8 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. EFS Elastic Throughput is built for spiky, unpredictable multi-AZ POSIX workloads with zero capacity planning.',
         b: 'Incorrect. Fixed 10 MiB/s Provisioned Throughput will throttle during 30x traffic spikes.',
-        c: 'Incorrect. EBS volumes cannot be attached via EFS mount targets or shared across 3 AZs simultaneously.',
-        d: 'Incorrect. FUSE wrappers over S3 lack true POSIX locking semantics and degrade under concurrent writes.',
+        c: 'Incorrect. Bursting Throughput ties baseline and burst credits to stored data size, exhausting credits quickly on a small 10 GB file system during 30x spikes.',
+        d: 'Incorrect. FUSE wrappers over S3 lack true POSIX locking semantics, degrade under concurrent writes, and are not an EFS throughput mode.',
       },
       examClues: [
         'Shared POSIX file system across 3 AZs on ECS Fargate',
@@ -622,19 +622,19 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable Aurora Auto Scaling to dynamically add/remove Aurora Replicas and point the dashboard to the Aurora Reader Endpoint.',
+        text: 'Enable Aurora Auto Scaling for Aurora Replicas and connect the dashboard to the Reader Endpoint.',
       },
       {
         id: 'b',
-        text: 'Point the dashboard to the Aurora Cluster (Writer) Endpoint and enable Multi-AZ failover.',
+        text: 'Connect the dashboard to the Aurora Cluster Endpoint and enable Multi-AZ automatic instance failover.',
       },
       {
         id: 'c',
-        text: 'Increase the storage size of the Aurora cluster volume manually before month-end.',
+        text: 'Configure an Application Load Balancer in front of Aurora Replicas listening on TCP port 5432.',
       },
       {
         id: 'd',
-        text: 'Deploy an Application Load Balancer in front of Aurora Replicas on port 5432.',
+        text: 'Enable Aurora Storage Auto-Scaling up to 128 TiB and point dashboards to a single fixed replica.',
       },
     ],
     correctOptionIds: ['a'],
@@ -643,9 +643,9 @@ export const DOMAIN_3_QUESTIONS: Question[] = [
         'Aurora Auto Scaling automatically adds up to 15 Aurora Replicas based on CPU or connection thresholds and removes them after load drops. The built-in Aurora Reader Endpoint load-balances connections across all available replicas automatically.',
       optionBreakdown: {
         a: 'Correct. Aurora Auto Scaling + Reader Endpoint scales read capacity elastically behind one static DNS name.',
-        b: 'Incorrect. The Cluster Endpoint always points solely to the single writer instance.',
-        c: 'Incorrect. Aurora cluster storage already auto-scales automatically up to 128 TiB and does not add read CPU capacity.',
-        d: 'Incorrect. ALBs only handle HTTP/HTTPS traffic and cannot load-balance PostgreSQL port 5432 traffic.',
+        b: 'Incorrect. The Cluster Endpoint routes solely to the single writer instance, and Multi-AZ failover does not scale out concurrent read capacity.',
+        c: 'Incorrect. Application Load Balancers only handle HTTP/HTTPS traffic and cannot load-balance PostgreSQL TCP port 5432 connections.',
+        d: 'Incorrect. Aurora cluster storage already auto-scales automatically up to 128 TiB and does not add CPU read capacity or load-balance across dynamically added replicas.',
       },
       examClues: [
         'Heavy read queries while writes remain light',

@@ -12,7 +12,7 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Place the ALB in private subnets and configure a CloudFront VPC origin so CloudFront connects privately to the ALB over AWS internal networking.',
+        text: 'Place the ALB in private subnets and configure an Amazon CloudFront VPC origin targeting the ALB.',
       },
       {
         id: 'b',
@@ -58,7 +58,7 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Configure CloudFront Origin Access Control (OAC) for the S3 origin, grant the CloudFront service principal s3:GetObject in the bucket policy, and allow kms:Decrypt in the KMS key policy.',
+        text: 'Enable CloudFront Origin Access Control (OAC) on the S3 origin and grant CloudFront s3:GetObject and kms:Decrypt policy permissions.',
       },
       {
         id: 'b',
@@ -66,11 +66,11 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
       },
       {
         id: 'c',
-        text: 'Create an S3 Access Point in a private VPC and point CloudFront to the access point public alias.',
+        text: 'Create an S3 Access Point restricted to a private VPC and configure CloudFront to use the access point alias as the origin.',
       },
       {
         id: 'd',
-        text: 'Make the S3 bucket public and configure AWS WAF on CloudFront to sign requests with SigV4.',
+        text: 'Use CloudFront Origin Access Control (OAC) with an S3 bucket policy for CloudFront, leaving the KMS key policy scoped to IAM users only.',
       },
     ],
     correctOptionIds: ['a'],
@@ -80,8 +80,8 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. OAC supports SigV4, SSE-KMS decryption via KMS key policy, and strict bucket policy isolation via aws:SourceArn.',
         b: 'Incorrect. Static website endpoints do not support OAC or private bucket access, and Referer headers are easily spoofed.',
-        c: 'Incorrect. CloudFront does not resolve private VPC-only S3 Access Points directly without VPC origin/intermediaries.',
-        d: 'Incorrect. Public buckets violate the requirement to block direct S3 access, and AWS WAF inspects requests rather than signing S3 origin calls.',
+        c: 'Incorrect. An S3 Access Point restricted to a VPC rejects CloudFront requests because CloudFront edge locations do not reside inside that VPC.',
+        d: 'Incorrect. Without granting cloudfront.amazonaws.com kms:Decrypt permission in the KMS customer managed key policy, OAC requests fail to decrypt SSE-KMS objects.',
       },
       examClues: [
         'S3 bucket encrypted with an AWS KMS customer managed key',
@@ -104,19 +104,19 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Attach Amazon Bedrock Guardrails with PII redaction and denied-topic filters to the model/knowledge base invocation, and route calls through a Bedrock Runtime VPC interface endpoint (AWS PrivateLink).',
+        text: 'Attach Amazon Bedrock Guardrails with PII and denied-topic filters, and connect via a Bedrock Runtime interface VPC endpoint.',
       },
       {
         id: 'b',
-        text: 'Use Amazon Macie on the S3 bucket to redact user prompts at runtime and route traffic through an internet gateway with TLS 1.3.',
+        text: 'Enable Amazon Macie sensitive data discovery on the S3 source bucket and connect to Bedrock through an internet gateway with TLS 1.3.',
       },
       {
         id: 'c',
-        text: 'Deploy an AWS WAF web ACL in front of Bedrock Runtime to filter PII regex patterns from JSON responses.',
+        text: 'Attach an AWS WAF web ACL with regex PII rules to the VPC application ALB and route Bedrock traffic through a NAT gateway.',
       },
       {
         id: 'd',
-        text: 'Write a Lambda function to sanitize prompts before calling Bedrock over a NAT Gateway.',
+        text: 'Deploy an AWS Lambda proxy to filter prompts and responses with regex and invoke Bedrock Runtime via a NAT gateway.',
       },
     ],
     correctOptionIds: ['a'],
@@ -125,9 +125,9 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
         'Amazon Bedrock Guardrails natively enforces content filters, denied topics, contextual grounding checks, and PII masking/blocking across both inputs and outputs consistently across foundation models and Knowledge Bases. Pairing this with a VPC Interface Endpoint powered by AWS PrivateLink keeps API traffic strictly on the AWS private network.',
       optionBreakdown: {
         a: 'Correct. Bedrock Guardrails handles PII redaction and topic filtering natively, while PrivateLink keeps VPC-to-Bedrock traffic private.',
-        b: 'Incorrect. Amazon Macie discovers sensitive data at rest in S3; it does not filter live LLM prompts or responses, and an IGW uses the public internet.',
-        c: 'Incorrect. AWS WAF protects ALB/API Gateway/CloudFront endpoints and cannot be attached directly to the Bedrock service endpoint.',
-        d: 'Incorrect. Custom regex Lambdas are brittle and NAT Gateway traffic still traverses public AWS service endpoints over the internet path.',
+        b: 'Incorrect. Amazon Macie discovers sensitive data at rest in S3 rather than filtering live LLM prompts or responses, and an internet gateway routes over the public internet.',
+        c: 'Incorrect. An ALB WAF inspects inbound user HTTP requests rather than Bedrock model responses, and NAT gateway traffic still traverses public AWS endpoints.',
+        d: 'Incorrect. Custom regex Lambdas miss semantic off-topic financial advice and PII variations, and NAT gateway traffic still traverses public AWS service endpoints.',
       },
       examClues: [
         'PII redacted from both user prompts and model responses',
@@ -150,19 +150,19 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon Bedrock AgentCore Runtime with isolated per-session execution and VPC/PrivateLink connectivity.',
+        text: 'Amazon Bedrock AgentCore Runtime configured with VPC network mode and AWS PrivateLink endpoints.',
       },
       {
         id: 'b',
-        text: 'AWS Lambda standard synchronous invocation sharing warm execution containers across requests.',
+        text: 'AWS Lambda functions attached to private VPC subnets with provisioned concurrency for each LangGraph agent run.',
       },
       {
         id: 'c',
-        text: 'Amazon API Gateway REST API with usage plans and 29-second integration timeouts.',
+        text: 'Amazon API Gateway REST API with PrivateLink integration forwarding LangGraph requests to an internal ALB.',
       },
       {
         id: 'd',
-        text: 'Amazon CloudFront Functions running at edge locations with shared key-value stores.',
+        text: 'Amazon ECS on AWS Fargate tasks sharing a single multi-tenant container pool behind an internal NLB.',
       },
     ],
     correctOptionIds: ['a'],
@@ -171,9 +171,9 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
         'Amazon Bedrock AgentCore is purpose-built for hosting production agentic AI workloads using any framework (such as LangGraph, CrewAI, or Strands). It provides dedicated per-session isolation (preventing cross-tenant state leakage), supports long-running agent sessions (up to 8 hours), and integrates with VPC and AWS PrivateLink.',
       optionBreakdown: {
         a: 'Correct. Bedrock AgentCore offers dedicated session isolation, multi-hour execution windows, and VPC/PrivateLink support for any agent framework.',
-        b: 'Incorrect. Standard Lambda has a 15-minute maximum timeout and reuses warm containers across invocations.',
-        c: 'Incorrect. API Gateway has a 29-second default integration timeout and is an API proxy, not an agent execution runtime.',
-        d: 'Incorrect. CloudFront Functions run lightweight sub-millisecond header/URL rewrites at the edge, not multi-hour AI agents.',
+        b: 'Incorrect. AWS Lambda has a hard 15-minute execution timeout and reuses warm execution containers across invocations, failing both the 4-hour runtime and microVM isolation mandates.',
+        c: 'Incorrect. API Gateway is an API proxy with a 29-second integration timeout, not a multi-hour stateful agent runtime with microVM isolation.',
+        d: 'Incorrect. Sharing a multi-tenant container pool across concurrent users risks cross-tenant memory and local file leakage, unlike dedicated microVM sessions.',
       },
       examClues: [
         'Autonomous AI agents built with LangGraph',
@@ -196,19 +196,19 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Attach a Resource Control Policy (RCP) in AWS Organizations denying S3 actions when aws:PrincipalOrgID does not match the organization ID.',
+        text: 'Attach an AWS Organizations Resource Control Policy (RCP) denying S3 actions when aws:PrincipalOrgID differs from the org ID.',
       },
       {
         id: 'b',
-        text: 'Attach a Service Control Policy (SCP) denying s3:* unless aws:ResourceOrgID equals the organization ID.',
+        text: 'Attach an AWS Organizations Service Control Policy (SCP) denying S3 actions unless aws:PrincipalOrgID matches the organization ID.',
       },
       {
         id: 'c',
-        text: 'Create an IAM Permission Boundary and require developers to attach it to external AWS accounts.',
+        text: 'Mandate an IAM permissions boundary across all member account roles that restricts cross-account s3:PutBucketPolicy calls.',
       },
       {
         id: 'd',
-        text: 'Use Amazon GuardDuty to automatically rewrite misconfigured bucket policies across member accounts.',
+        text: 'Enable AWS Config managed rules with Systems Manager Automation to detect and remediate public S3 bucket policies.',
       },
     ],
     correctOptionIds: ['a'],
@@ -217,9 +217,9 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
         'Resource Control Policies (RCPs) in AWS Organizations set the maximum available permissions for resources inside member accounts—specifically governing resource-based policies for services like S3, KMS, SQS, Secrets Manager, and STS. An RCP denying requests where aws:PrincipalOrgID != your org blocks external principals even if a bucket policy accidentally allows "*".',
       optionBreakdown: {
         a: 'Correct. RCPs constrain access to your organization resources from any principal, blocking external access regardless of permissive resource policies.',
-        b: 'Incorrect. SCPs only restrict IAM principals inside your own organization; they have no effect on external AWS accounts calling a public or shared bucket policy.',
-        c: 'Incorrect. Permission boundaries apply to IAM users/roles within your account, not to external principals.',
-        d: 'Incorrect. GuardDuty detects threats and generates findings; it does not act as a preventive guardrail or rewrite bucket policies on its own.',
+        b: 'Incorrect. SCPs only restrict IAM principals inside your own organization; they do not block external AWS accounts accessing a misconfigured S3 bucket policy.',
+        c: 'Incorrect. Permissions boundaries only govern IAM users and roles where attached and do not block external principals if a bucket policy already permits "*".',
+        d: 'Incorrect. Config with SSM Automation is detective and reactive, leaving a window of exposure before remediation rather than acting as a preventive guardrail.',
       },
       examClues: [
         'AWS Organization with 80 member accounts',
@@ -242,23 +242,23 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Create an IAM Access Analyzer unused access analyzer at the organization level to surface inactive roles, users, and credentials.',
+        text: 'Create an organization-level IAM Access Analyzer unused access analyzer with a 90-day tracking period.',
       },
       {
         id: 'b',
-        text: 'Use IAM Access Analyzer policy generation backed by AWS CloudTrail logs from the staging account.',
+        text: 'Run IAM Access Analyzer policy generation using AWS CloudTrail logs from the staging account.',
       },
       {
         id: 'c',
-        text: 'Enable IAM Access Analyzer external access analyzer to revoke unused STS session tokens every 90 days.',
+        text: 'Enable an IAM Access Analyzer external access analyzer with automated archive rules set to 90 days.',
       },
       {
         id: 'd',
-        text: 'Configure AWS Config managed rules to synthesize JSON IAM policies from VPC Flow Logs.',
+        text: 'Configure AWS Config with Amazon Athena queries over VPC Flow Logs to synthesize least-privilege IAM policies.',
       },
       {
         id: 'e',
-        text: 'Attach AdministratorAccess with an IAM permission boundary that logs unused actions to S3.',
+        text: 'Attach an IAM permissions boundary to staging roles and inspect Amazon CloudWatch Contributor Insights.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -268,9 +268,9 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Unused access analyzers continuously inspect accounts/orgs for inactive principals and unused permissions.',
         b: 'Correct. Policy generation reads CloudTrail logs for a chosen timeframe and generates a minimal policy containing only observed actions.',
-        c: 'Incorrect. External access analyzers detect resources shared outside a zone of trust; they do not track unused credentials or revoke STS tokens.',
-        d: 'Incorrect. VPC Flow Logs capture IP/port metadata, not IAM API actions, and AWS Config does not synthesize IAM policies.',
-        e: 'Incorrect. Permission boundaries limit maximum permissions; they do not generate or log unused action inventories.',
+        c: 'Incorrect. External access analyzers detect resources shared outside your zone of trust; they do not track unused credentials or generate policies from CloudTrail.',
+        d: 'Incorrect. VPC Flow Logs capture IP and port metadata rather than IAM API calls, and AWS Config does not generate least-privilege IAM policies.',
+        e: 'Incorrect. Permissions boundaries set maximum allowed permissions; they neither discover 90-day unused credentials nor generate policies from CloudTrail activity.',
       },
       examClues: [
         'Identify IAM roles and access keys not used in 90 days',
@@ -293,19 +293,19 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon VPC Lattice service network with IAM auth policies attached to the service network and individual services.',
+        text: 'Create an Amazon VPC Lattice service network with SigV4 IAM auth policies attached to the network and services.',
       },
       {
         id: 'b',
-        text: 'VPC Peering mesh across all 12 VPCs with Network ACLs validating IAM role ARNs.',
+        text: 'Configure a full-mesh VPC peering topology across all 12 VPCs and attach Network ACLs filtering by IAM role ARNs.',
       },
       {
         id: 'c',
-        text: 'AWS Direct Connect Gateway linking the 12 VPCs using BGP communities for authorization.',
+        text: 'Connect all 12 VPCs through an AWS Transit Gateway and enforce HTTP SigV4 IAM authorization on the Transit Gateway route tables.',
       },
       {
         id: 'd',
-        text: 'Amazon S3 VPC Gateway Endpoints paired with security group referencing across accounts.',
+        text: 'Deploy AWS PrivateLink interface endpoints in each VPC backed by Network Load Balancers with IAM resource policies.',
       },
     ],
     correctOptionIds: ['a'],
@@ -315,8 +315,8 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. VPC Lattice connects cross-account/cross-VPC services uniformly and enforces IAM auth policies at the L7 service layer.',
         b: 'Incorrect. Network ACLs operate strictly at L3/L4 (IPs and ports) and cannot evaluate IAM role ARNs, plus peering meshes scale poorly.',
-        c: 'Incorrect. Direct Connect Gateway connects on-premises networks to AWS Transit Gateways/VGWs and does not provide HTTP IAM authorization.',
-        d: 'Incorrect. S3 Gateway Endpoints only reach S3 inside the same Region and do not route microservice-to-microservice HTTP calls.',
+        c: 'Incorrect. Transit Gateway routes Layer 3 IP traffic and cannot inspect HTTP requests or enforce SigV4 IAM auth policies.',
+        d: 'Incorrect. NLBs operate at Layer 4 without inspecting HTTP SigV4 IAM auth policies and cannot directly front AWS Lambda targets like VPC Lattice.',
       },
       examClues: [
         'Microservices across 12 VPCs on EKS, ECS, and Lambda',
@@ -339,19 +339,19 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable AWS IAM Identity Center integrated with AWS Organizations, connect Okta via SAML 2.0/SCIM, and assign permission sets to accounts.',
+        text: 'Enable AWS IAM Identity Center in AWS Organizations, integrate Okta via SAML 2.0 and SCIM, and assign permission sets.',
       },
       {
         id: 'b',
-        text: 'Configure separate IAM SAML identity providers and matching IAM roles manually in each of the 25 accounts.',
+        text: 'Configure IAM SAML 2.0 identity providers and matching IAM federation roles individually in all 25 AWS accounts.',
       },
       {
         id: 'c',
-        text: 'Create an IAM user per engineer in the management account and issue long-lived access keys stored in Okta.',
+        text: 'Provision IAM users in the management account, enable MFA, and configure cross-account SwitchRole policies to member accounts.',
       },
       {
         id: 'd',
-        text: 'Deploy Amazon Cognito User Pools federated with Okta to vend AWS console sessions.',
+        text: 'Configure an Amazon Cognito User Pool federated with Okta SAML to issue temporary AWS Management Console sessions.',
       },
     ],
     correctOptionIds: ['a'],
@@ -360,8 +360,8 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
         'AWS IAM Identity Center (successor to AWS SSO) integrates directly with AWS Organizations to centrally map corporate IdP groups (via SAML 2.0 + SCIM automatic provisioning) to permission sets across all member accounts, issuing short-lived AWS CLI and console credentials.',
       optionBreakdown: {
         a: 'Correct. IAM Identity Center is the AWS-recommended central workforce federation service for multi-account access.',
-        b: 'Incorrect. Managing 25 separate IAM SAML providers and cross-account roles creates heavy operational overhead.',
-        c: 'Incorrect. Long-lived IAM user access keys are an anti-pattern when workforce federation is available.',
+        b: 'Incorrect. Managing 25 separate IAM SAML providers and cross-account roles creates heavy operational overhead instead of central management.',
+        c: 'Incorrect. Creating IAM users violates the requirement to avoid IAM users and manage workforce access centrally via Okta groups.',
         d: 'Incorrect. Amazon Cognito is designed for consumer/external application users, not workforce access to the AWS Console and CLI.',
       },
       examClues: [
@@ -385,19 +385,19 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Store the credentials in AWS Secrets Manager and enable automatic 30-day rotation using the built-in RDS/Aurora rotation integration.',
+        text: 'Store the Aurora credentials in AWS Secrets Manager and enable automatic 30-day rotation using the managed RDS integration.',
       },
       {
         id: 'b',
-        text: 'Store the password in AWS Systems Manager Parameter Store as a SecureString and enable built-in RDS password rotation.',
+        text: 'Store the database password in AWS Systems Manager Parameter Store as a KMS-encrypted SecureString with a 30-day TTL policy.',
       },
       {
         id: 'c',
-        text: 'Pass the database password as a plaintext ECS task definition environment variable encrypted by Fargate.',
+        text: 'Inject the Aurora credentials into the ECS task definition environment variables encrypted at rest by AWS Fargate.',
       },
       {
         id: 'd',
-        text: 'Save the credentials in an SSE-S3 encrypted JSON file in S3 and run a weekly Lambda to overwrite it.',
+        text: 'Store the database credentials in a KMS-encrypted Amazon S3 object and schedule an AWS Step Functions workflow for rotation.',
       },
     ],
     correctOptionIds: ['a'],
@@ -407,8 +407,8 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. Secrets Manager provides built-in managed rotation for Aurora/RDS credentials encrypted with KMS.',
         b: 'Incorrect. Parameter Store SecureString supports KMS encryption, but it does NOT include built-in automatic database credential rotation.',
-        c: 'Incorrect. Plaintext environment variables in task definitions are visible in console/API descriptions and do not rotate automatically.',
-        d: 'Incorrect. Rolling your own S3-based password rotator violates the zero-manual-maintenance requirement.',
+        c: 'Incorrect. Environment variables in task definitions are visible in ECS console/API descriptions and do not rotate automatically every 30 days.',
+        d: 'Incorrect. Building a custom Step Functions rotation workflow violates the zero manual script maintenance requirement.',
       },
       examClues: [
         'Aurora PostgreSQL database credentials',
@@ -431,7 +431,7 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Enable S3 Bucket Keys on the bucket to generate short-lived data keys inside S3 and reduce KMS API calls by up to 99%.',
+        text: 'Enable S3 Bucket Keys on the target bucket while using SSE-KMS as the default bucket encryption.',
       },
       {
         id: 'b',
@@ -439,15 +439,15 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
       },
       {
         id: 'c',
-        text: 'Switch default encryption from SSE-KMS to SSE-S3 so KMS API throttling cannot occur.',
+        text: 'Configure the bucket default encryption to use SSE-S3 with an S3 bucket policy denying S3 admins from s3:GetObject.',
       },
       {
         id: 'd',
-        text: 'Configure an S3 bucket policy with aws:SecureTransport to prevent S3 admins from viewing decrypted files.',
+        text: 'Add an S3 bucket policy condition requiring aws:SecureTransport and restricting s3:GetObject to the analytics VPC endpoint.',
       },
       {
         id: 'e',
-        text: 'Use an AWS-managed aws/s3 KMS key so key policies can be customized per IAM role.',
+        text: 'Encrypt objects with the AWS-managed aws/s3 KMS key and attach an inline IAM deny policy for S3 administrators.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -457,9 +457,9 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. S3 Bucket Keys keep SSE-KMS compliance while reducing KMS API requests and costs by up to 99%.',
         b: 'Correct. Requiring both S3 read access and KMS key policy decryption ensures S3 admins without kms:Decrypt cannot read plaintext.',
-        c: 'Incorrect. SSE-S3 violates the CMK requirement and does not let you restrict decryption via a KMS key policy separately from S3 permissions.',
-        d: 'Incorrect. aws:SecureTransport only enforces TLS in transit; it does not block S3 admins from decrypting objects.',
-        e: 'Incorrect. AWS-managed keys (aws/s3) have immutable key policies and cannot be edited for granular separation of duties.',
+        c: 'Incorrect. SSE-S3 violates the CMK requirement and does not let you restrict decryption via a separate KMS key policy.',
+        d: 'Incorrect. aws:SecureTransport and VPC endpoint conditions do not stop S3 admins inside the VPC from decrypting objects if they can call KMS.',
+        e: 'Incorrect. AWS-managed keys (aws/s3) have immutable key policies and cannot be edited for granular separation of duties or custom CMK mandates.',
       },
       examClues: [
         '40 million small objects per day',
@@ -486,15 +486,15 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
       },
       {
         id: 'b',
-        text: 'Enable S3 Object Lock in Governance mode and deny s3:BypassGovernanceRetention in an SCP.',
+        text: 'Enable S3 Object Lock in Governance mode with a 7-year retention period and deny s3:BypassGovernanceRetention in an SCP.',
       },
       {
         id: 'c',
-        text: 'Configure an S3 Bucket Policy with an explicit Deny on s3:DeleteObject for all IAM principals.',
+        text: 'Attach an S3 bucket policy explicitly denying s3:DeleteObject and s3:DeleteObjectVersion for all IAM principals.',
       },
       {
         id: 'd',
-        text: 'Move objects to S3 Glacier Deep Archive with an S3 Lifecycle rule and enable MFA Delete.',
+        text: 'Enable S3 Versioning, configure an S3 Lifecycle transition to Glacier Deep Archive, and turn on MFA Delete.',
       },
     ],
     correctOptionIds: ['a'],
@@ -527,19 +527,19 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Add a high-priority inbound DENY rule for that /24 CIDR block to the public subnet Network ACL (NACL).',
+        text: 'Add a low-numbered inbound DENY rule for the /24 CIDR block to the public subnet Network ACL (NACL).',
       },
       {
         id: 'b',
-        text: 'Add an inbound DENY rule for that /24 CIDR block to the web tier EC2 Security Group.',
+        text: 'Add an explicit inbound DENY rule for the /24 CIDR block at the top of the EC2 instance Security Group.',
       },
       {
         id: 'c',
-        text: 'Remove the 0.0.0.0/0 route from the public subnet route table to block the scanner.',
+        text: 'Replace the 0.0.0.0/0 Internet Gateway route in the public subnet route table with a blackhole route.',
       },
       {
         id: 'd',
-        text: 'Attach an IAM deny policy with aws:SourceIp to the EC2 instance profile.',
+        text: 'Attach an IAM policy with an explicit Deny conditioned on aws:SourceIp to the EC2 instance profile.',
       },
     ],
     correctOptionIds: ['a'],
@@ -549,8 +549,8 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. A low-numbered inbound DENY rule in the subnet NACL blocks the offending CIDR block before traffic reaches any instance.',
         b: 'Incorrect. EC2 Security Groups only support allow rules; they cannot create explicit deny rules.',
-        c: 'Incorrect. Removing the default IGW route breaks all internet connectivity for legitimate users too.',
-        d: 'Incorrect. IAM policies control AWS API calls, not inbound TCP/HTTP network packets to an EC2 web server.',
+        c: 'Incorrect. Replacing the default IGW route breaks all internet connectivity for legitimate users too.',
+        d: 'Incorrect. IAM policies control AWS API calls signed by IAM credentials, not inbound TCP/HTTP network packets to an EC2 web server.',
       },
       examClues: [
         'Block all inbound traffic from a specific /24 IP range',
@@ -576,15 +576,15 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
       },
       {
         id: 'b',
-        text: 'Rely on AWS Shield Standard and configure an ALB Security Group to rate-limit HTTP search URLs.',
+        text: 'Rely on AWS Shield Standard on CloudFront and configure an ALB listener rule to rate-limit HTTP search requests by IP.',
       },
       {
         id: 'c',
-        text: 'Enable Amazon GuardDuty and route CloudFront through a NAT Gateway to absorb UDP floods.',
+        text: 'Enable Amazon GuardDuty threat detection on CloudFront and route origin traffic through an AWS NAT Gateway.',
       },
       {
         id: 'd',
-        text: 'Deploy an AWS Network Firewall behind CloudFront to inspect TLS-encrypted HTTP query strings.',
+        text: 'Deploy AWS Network Firewall in front of the ALB to inspect CloudFront TLS traffic and engage AWS Support.',
       },
     ],
     correctOptionIds: ['a'],
@@ -593,9 +593,9 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
         'AWS Shield Standard provides free automatic L3/L4 protection, but only AWS Shield Advanced provides 24/7 Shield Response Team (SRT) engagement, DDoS cost protection, and proactive L7 mitigation alongside AWS WAF rate-based rules.',
       optionBreakdown: {
         a: 'Correct. Shield Advanced delivers SRT access and cost protection, while WAF rate-based rules stop L7 HTTP floods.',
-        b: 'Incorrect. Shield Standard includes neither SRT access nor cost protection, and Security Groups cannot inspect HTTP paths or rate-limit requests.',
-        c: 'Incorrect. GuardDuty is threat detection (not inline DDoS mitigation), and NAT Gateways sit behind VPC subnets, not in front of CloudFront.',
-        d: 'Incorrect. Network Firewall cannot inspect CloudFront edge requests before they hit CloudFront and provides no SRT or DDoS cost protection.',
+        b: 'Incorrect. Shield Standard includes neither SRT access nor cost protection, and ALB listener rules do not provide dynamic IP rate-limiting like AWS WAF.',
+        c: 'Incorrect. GuardDuty is detective threat monitoring rather than inline DDoS mitigation, and neither GuardDuty nor NAT Gateways provide SRT access or DDoS cost protection.',
+        d: 'Incorrect. Network Firewall cannot inspect CloudFront edge requests before they hit CloudFront and provides no SRT engagement or DDoS scaling cost protection.',
       },
       examClues: [
         'Volumetric attacks and Layer 7 HTTP floods',
@@ -618,23 +618,23 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Amazon GuardDuty to continuously analyze CloudTrail, VPC Flow Logs, and DNS logs for threats.',
+        text: 'Enable Amazon GuardDuty to analyze CloudTrail, VPC Flow Logs, and DNS logs.',
       },
       {
         id: 'b',
-        text: 'Amazon Inspector to continuously scan EC2 instances and Amazon ECR container images for software vulnerabilities (CVEs) and unintended network exposure.',
+        text: 'Enable Amazon Inspector to scan EC2 instances and Amazon ECR container images for CVEs.',
       },
       {
         id: 'c',
-        text: 'Amazon Macie to scan EC2 Linux kernels for unpatched OpenSSL CVEs.',
+        text: 'Enable Amazon Macie across the account to scan EC2 EBS volumes and ECR layers for unpatched OS CVEs.',
       },
       {
         id: 'd',
-        text: 'AWS Security Hub alone as the sole scanner without enabling any underlying security services.',
+        text: 'Enable AWS Security Hub alone using default posture standards without activating underlying scanner services.',
       },
       {
         id: 'e',
-        text: 'AWS Shield Standard to alert on unusual IAM API calls in CloudTrail.',
+        text: 'Enable AWS Shield Advanced to detect anomalous IAM API calls and crypto-mining in CloudTrail.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -646,7 +646,7 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
         b: 'Correct. Inspector continuously scans EC2 instances, ECR container images, and Lambda functions for CVEs.',
         c: 'Incorrect. Amazon Macie discovers sensitive data (PII, PHI, financial data) inside S3 buckets, not OS/container CVEs.',
         d: 'Incorrect. Security Hub aggregates findings from GuardDuty, Inspector, Macie, etc., and runs posture checks, but does not replace GuardDuty or Inspector scanning.',
-        e: 'Incorrect. Shield protects against DDoS attacks and does not analyze CloudTrail for compromised credentials.',
+        e: 'Incorrect. Shield Advanced mitigates DDoS attacks and does not analyze CloudTrail for compromised IAM credentials or crypto-mining.',
       },
       examClues: [
         'Anomaly detection for compromised IAM credentials / cryptomining',
@@ -669,19 +669,19 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Deploy a Gateway Load Balancer (GWLB) with Gateway Load Balancer Endpoints (GWLBE) in the route tables to route traffic transparently over GENEVE.',
+        text: 'Deploy a Gateway Load Balancer (GWLB) with Gateway Load Balancer Endpoints (GWLBE) referenced in VPC route tables.',
       },
       {
         id: 'b',
-        text: 'Place an Application Load Balancer in front of the firewall appliances using HTTP target groups.',
+        text: 'Place an Application Load Balancer in front of the virtual firewall fleet using HTTP and HTTPS target groups.',
       },
       {
         id: 'c',
-        text: 'Use a Classic Load Balancer in TCP mode with sticky sessions enabled.',
+        text: 'Deploy a Network Load Balancer with cross-zone load balancing and TLS listeners forwarding traffic to the appliances.',
       },
       {
         id: 'd',
-        text: 'Chain two Network Load Balancers with security groups attached directly to the NLB listeners.',
+        text: 'Chain two Network Load Balancers with security groups attached directly to the appliance ENIs and NLB listeners.',
       },
     ],
     correctOptionIds: ['a'],
@@ -691,8 +691,8 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. GWLB + GWLBE is the standard AWS architecture for transparent, scalable inline third-party firewall inspection.',
         b: 'Incorrect. ALB terminates Layer 7 HTTP/HTTPS traffic and rewrites source/destination IPs, breaking transparent L3 packet inspection.',
-        c: 'Incorrect. Classic Load Balancer is legacy and does not support GENEVE encapsulation or GWLBE route-table injection.',
-        d: 'Incorrect. NLBs operate at L4 without GENEVE encapsulation and cannot transparently forward unmodified multi-protocol packets to an appliance fleet.',
+        c: 'Incorrect. Standard NLB lacks GENEVE encapsulation and GWLBE route-table injection to preserve original headers transparently.',
+        d: 'Incorrect. Chaining NLBs operates at L4 without GENEVE encapsulation and cannot transparently forward unmodified multi-protocol packets with route-table injection.',
       },
       examClues: [
         'Inline through third-party virtual firewall appliances',
@@ -714,19 +714,19 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Authenticate users with an Amazon Cognito User Pool, then exchange the ID token at a Cognito Identity Pool for temporary IAM credentials scoped to the user prefix.',
+        text: 'Use an Amazon Cognito User Pool for login and a Cognito Identity Pool to issue temporary S3-scoped IAM credentials.',
       },
       {
         id: 'b',
-        text: 'Use an Amazon Cognito User Pool alone to issue AWS STS IAM credentials directly without an Identity Pool.',
+        text: 'Configure an Amazon Cognito User Pool alone to issue temporary AWS STS IAM credentials for S3 directly.',
       },
       {
         id: 'c',
-        text: 'Embed a shared IAM user access key inside the mobile binary and enforce prefixes with an S3 bucket policy.',
+        text: 'Proxy every workout video upload through Amazon API Gateway and an AWS Lambda function using the Lambda execution role.',
       },
       {
         id: 'd',
-        text: 'Use AWS IAM Identity Center to authenticate consumer app users into S3.',
+        text: 'Enable AWS IAM Identity Center with Sign in with Apple so consumer mobile users receive temporary S3 STS credentials.',
       },
     ],
     correctOptionIds: ['a'],
@@ -736,7 +736,7 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
       optionBreakdown: {
         a: 'Correct. User Pools handle authentication/tokens and Identity Pools vend temporary AWS credentials for direct S3 access.',
         b: 'Incorrect. User Pools only return OIDC/JWT tokens; an Identity Pool is required to exchange tokens for AWS IAM/STS credentials.',
-        c: 'Incorrect. Embedding static IAM keys in mobile binaries is a severe security vulnerability.',
+        c: 'Incorrect. API Gateway payloads cap at 10 MB and Lambda synchronous payloads at 6 MB, failing on large workout videos rather than uploading directly to S3.',
         d: 'Incorrect. IAM Identity Center is for internal workforce employees, not consumer mobile app users.',
       },
       examClues: [
@@ -759,19 +759,19 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Place the service behind a Network Load Balancer, create a VPC Endpoint Service (AWS PrivateLink), and allow customers to connect via Interface VPC Endpoints.',
+        text: 'Place the service behind an NLB, expose an AWS PrivateLink VPC Endpoint Service, and accept customer Interface Endpoints.',
       },
       {
         id: 'b',
-        text: 'Create VPC peering connections from the SaaS VPC to all 50 customer VPCs.',
+        text: 'Establish VPC peering connections from the SaaS provider VPC to each of the 50 external customer VPCs.',
       },
       {
         id: 'c',
-        text: 'Attach a Transit Gateway and share it with all 50 customers via AWS Resource Access Manager.',
+        text: 'Attach an AWS Transit Gateway to the SaaS VPC and share it with all 50 customer accounts via AWS Resource Access Manager.',
       },
       {
         id: 'd',
-        text: 'Publish an internet-facing ALB with a mutual TLS truststore.',
+        text: 'Expose the service on an internet-facing Application Load Balancer secured with a mutual TLS (mTLS) truststore.',
       },
     ],
     correctOptionIds: ['a'],
@@ -805,23 +805,23 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
     options: [
       {
         id: 'a',
-        text: 'Create an AWS KMS multi-Region primary key in us-east-1 and replicate it to eu-west-1 so both Regions share identical key material and key ID.',
+        text: 'Create an AWS KMS multi-Region primary key in us-east-1 and replicate it to eu-west-1.',
       },
       {
         id: 'b',
-        text: 'Use the AWS Encryption SDK or DynamoDB Encryption Client with the multi-Region key so eu-west-1 apps decrypt locally against the replica key.',
+        text: 'Configure the AWS Encryption SDK or DynamoDB Encryption Client to encrypt and decrypt using the multi-Region key.',
       },
       {
         id: 'c',
-        text: 'Create two independent standard KMS CMKs and copy the encrypted data keys through S3 Cross-Region Replication.',
+        text: 'Create independent single-Region KMS CMKs in both Regions and replicate wrapped data keys via S3 Cross-Region Replication.',
       },
       {
         id: 'd',
-        text: 'Use AWS KMS AWS-managed keys (aws/dynamodb), which automatically share identical key material globally.',
+        text: 'Encrypt DynamoDB attributes client-side using the AWS-managed aws/dynamodb KMS key in both Regions.',
       },
       {
         id: 'e',
-        text: 'Store the plaintext symmetric key inside DynamoDB attributes protected by IAM.',
+        text: 'Store the symmetric data encryption key in a separate DynamoDB table attribute protected by an IAM condition.',
       },
     ],
     correctOptionIds: ['a', 'b'],
@@ -832,8 +832,8 @@ export const DOMAIN_1_QUESTIONS: Question[] = [
         a: 'Correct. Multi-Region KMS keys replicate key material and share the mrk-* key ID across Regions.',
         b: 'Correct. Client-side encryption libraries recognize multi-Region key IDs and automatically call the local Region replica key to decrypt.',
         c: 'Incorrect. Standard single-Region CMKs have different key material and cannot decrypt ciphertexts generated by another Region key.',
-        d: 'Incorrect. AWS-managed keys are strictly single-Region and cannot be replicated or exported.',
-        e: 'Incorrect. Storing plaintext cryptographic keys alongside ciphertext defeats client-side encryption.',
+        d: 'Incorrect. AWS-managed keys are strictly single-Region, cannot be used for direct client-side encryption calls, and do not share key material across Regions.',
+        e: 'Incorrect. Storing plaintext cryptographic keys alongside ciphertext in DynamoDB defeats client-side encryption.',
       },
       examClues: [
         'Client-side encryption across us-east-1 and eu-west-1',
