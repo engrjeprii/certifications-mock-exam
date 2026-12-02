@@ -7,6 +7,7 @@ interface ProgressDrawerProps {
   isOpen: boolean;
   progress: UserProgress;
   onDrillDomain: (domain: DomainId) => void;
+  onDrillMissedServices: () => void;
   onResetProgress: () => void;
   onClearAiBank: () => void;
   onClose: () => void;
@@ -16,6 +17,7 @@ export function ProgressDrawer({
   isOpen,
   progress,
   onDrillDomain,
+  onDrillMissedServices,
   onResetProgress,
   onClearAiBank,
   onClose,
@@ -120,6 +122,32 @@ export function ProgressDrawer({
               <span>Saved AI questions</span>
               <span className="measured">{progress.aiQuestions.length}</span>
             </div>
+            <div className="filter-row">
+              <span>Services quiz</span>
+              <span className="measured">
+                {progress.serviceQuiz.correct}/{progress.serviceQuiz.attempted}
+              </span>
+            </div>
+            <div className="filter-row">
+              <span>Missed services</span>
+              <span className="measured">
+                {progress.serviceQuiz.missedNames.length}
+              </span>
+            </div>
+            {progress.serviceQuiz.missedNames.length > 0 && (
+              <div style={{ marginTop: 'var(--space-xs)' }}>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    onDrillMissedServices();
+                    onClose();
+                  }}
+                >
+                  <span>Drill missed services</span>
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="field">

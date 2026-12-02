@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Clock, KeyRound, Layers } from 'lucide-react';
+import { BarChart3, BookOpen, Clock, Cloud, KeyRound, Layers } from 'lucide-react';
 import type { AiSettings, StudyMode, UserProgress } from '../types/question';
 
 interface TopBarProps {
@@ -49,6 +49,14 @@ export function TopBar({
             >
               <Layers size={15} aria-hidden="true" />
               <span>Study</span>
+            </button>
+            <button
+              type="button"
+              className={`seg-btn ${mode === 'services' ? 'is-active' : ''}`}
+              onClick={() => onModeChange('services')}
+            >
+              <Cloud size={15} aria-hidden="true" />
+              <span>Services quiz</span>
             </button>
             <button
               type="button"

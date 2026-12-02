@@ -2,11 +2,22 @@ import type {
   AiSettings,
   DomainId,
   Question,
+  ServiceQuizStats,
   UserProgress,
 } from '../types/question';
 
 const PROGRESS_KEY = 'saa_c03_progress_v1';
 const AI_SETTINGS_KEY = 'saa_c03_ai_settings_v1';
+
+export function createDefaultServiceQuizStats(): ServiceQuizStats {
+  return {
+    attempted: 0,
+    correct: 0,
+    streak: 0,
+    missedNames: [],
+    seenNames: [],
+  };
+}
 
 export function createDefaultProgress(): UserProgress {
   return {
@@ -22,6 +33,7 @@ export function createDefaultProgress(): UserProgress {
     bookmarkedIds: [],
     seenIds: [],
     aiQuestions: [],
+    serviceQuiz: createDefaultServiceQuizStats(),
   };
 }
 
@@ -37,6 +49,14 @@ export function loadProgress(): UserProgress {
       3: parsed.domainStats?.[3] ?? { attempted: 0, correct: 0 },
       4: parsed.domainStats?.[4] ?? { attempted: 0, correct: 0 },
     };
+    const rawSq = parsed.serviceQuiz;
+    const serviceQuiz: ServiceQuizStats = {
+      attempted: typeof rawSq?.attempted === 'number' ? rawSq.attempted : 0,
+      correct: typeof rawSq?.correct === 'number' ? rawSq.correct : 0,
+      streak: typeof rawSq?.streak === 'number' ? rawSq.streak : 0,
+      missedNames: Array.isArray(rawSq?.missedNames) ? rawSq.missedNames : [],
+      seenNames: Array.isArray(rawSq?.seenNames) ? rawSq.seenNames : [],
+    };
     return {
       domainStats,
       totalAttempted: typeof parsed.totalAttempted === 'number' ? parsed.totalAttempted : 0,
@@ -45,6 +65,7 @@ export function loadProgress(): UserProgress {
       bookmarkedIds: Array.isArray(parsed.bookmarkedIds) ? parsed.bookmarkedIds : [],
       seenIds: Array.isArray(parsed.seenIds) ? parsed.seenIds : [],
       aiQuestions: Array.isArray(parsed.aiQuestions) ? parsed.aiQuestions : [],
+      serviceQuiz,
     };
   } catch {
     return fallback;
@@ -91,6 +112,33 @@ export function recordAnswer(
     totalCorrect: progress.totalCorrect + (isCorrect ? 1 : 0),
     missedIds: Array.from(missedSet),
     seenIds: Array.from(seenSet),
+  };
+}
+
+export function recordServiceQuizAnswer(
+  progress: UserProgress,
+  serviceName: string,
+  isCorrect: boolean,
+): UserProgress {
+  const current = progress.serviceQuiz ?? createDefaultServiceQuizStats();
+  const missedSet = new Set(current.missedNames);
+  if (isCorrect) {
+    missedSet.delete(serviceName);
+  } else {
+    missedSet.add(serviceName);
+  }
+  const seenSet = new Set(current.seenNames);
+  seenSet.add(serviceName);
+
+  return {
+    ...progress,
+    serviceQuiz: {
+      attempted: current.attempted + 1,
+      correct: current.correct + (isCorrect ? 1 : 0),
+      streak: isCorrect ? current.streak + 1 : 0,
+      missedNames: Array.from(missedSet),
+      seenNames: Array.from(seenSet),
+    },
   };
 }
 

@@ -95,7 +95,10 @@ describe('SAA-C03 Drill App integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const servicesBtn = screen.getByRole('button', { name: /Services/i });
+    const questionPanel = screen.getByLabelText('Practice question');
+    const servicesBtn = within(questionPanel).getByRole('button', {
+      name: /Services/i,
+    });
     await user.click(servicesBtn);
     expect(screen.getByLabelText('AWS services in this question')).toBeInTheDocument();
 
@@ -127,5 +130,35 @@ describe('SAA-C03 Drill App integration', () => {
     const serviceSearch = screen.getByLabelText('Search service or use case');
     await user.type(serviceSearch, 'DSQL');
     expect(screen.getByText('Amazon Aurora DSQL')).toBeInTheDocument();
+  });
+
+  it('tests AWS service functionalities in Services quiz mode with 4-option comparison', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /Services quiz/i }));
+    expect(
+      screen.getByLabelText('AWS service functionality question'),
+    ).toBeInTheDocument();
+
+    const choiceGroup = screen.getByRole('group', { name: 'Service choices' });
+    const choiceButtons = within(choiceGroup).getAllByRole('button');
+    expect(choiceButtons).toHaveLength(4);
+
+    await user.click(choiceButtons[0]);
+    await user.click(screen.getByRole('button', { name: 'Check answer' }));
+
+    expect(
+      screen.getByLabelText('Service functionality explanation'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Compare all 4 options')).toBeInTheDocument();
+    expect(screen.getByLabelText('Services quiz accuracy')).toHaveTextContent(
+      '/1',
+    );
+
+    await user.click(screen.getByRole('button', { name: /Next service/i }));
+    expect(
+      screen.queryByLabelText('Service functionality explanation'),
+    ).not.toBeInTheDocument();
   });
 });

@@ -10,6 +10,7 @@ import {
   loadAiSettings,
   loadProgress,
   recordAnswer,
+  recordServiceQuizAnswer,
   resetStudyProgress,
   saveAiSettings,
   saveProgress,
@@ -101,5 +102,34 @@ describe('storage', () => {
 
     const clearedKey = clearApiKey(settings);
     expect(clearedKey.apiKey).toBe('');
+  });
+
+  it('records serviceQuiz answers, tracks streaks and missedNames, and loads legacy storage safely', () => {
+    localStorage.setItem(
+      'saa_c03_progress_v1',
+      JSON.stringify({ totalAttempted: 3, totalCorrect: 2 }),
+    );
+    const legacyLoaded = loadProgress();
+    expect(legacyLoaded.serviceQuiz).toEqual({
+      attempted: 0,
+      correct: 0,
+      streak: 0,
+      missedNames: [],
+      seenNames: [],
+    });
+
+    let progress = createDefaultProgress();
+    progress = recordServiceQuizAnswer(progress, 'Amazon S3 Tables', true);
+    expect(progress.serviceQuiz.streak).toBe(1);
+    expect(progress.serviceQuiz.correct).toBe(1);
+    expect(progress.serviceQuiz.seenNames).toContain('Amazon S3 Tables');
+
+    progress = recordServiceQuizAnswer(progress, 'Amazon Aurora DSQL', false);
+    expect(progress.serviceQuiz.streak).toBe(0);
+    expect(progress.serviceQuiz.missedNames).toEqual(['Amazon Aurora DSQL']);
+
+    progress = recordServiceQuizAnswer(progress, 'Amazon Aurora DSQL', true);
+    expect(progress.serviceQuiz.streak).toBe(1);
+    expect(progress.serviceQuiz.missedNames).toEqual([]);
   });
 });

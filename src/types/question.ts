@@ -46,7 +46,7 @@ export interface ShuffledQuestion {
   shuffledOptions: ShuffledOption[];
 }
 
-export type StudyMode = 'study' | 'timed';
+export type StudyMode = 'study' | 'services' | 'timed';
 
 export type FilterPool = 'all' | 'latest' | 'missed' | 'bookmarked' | 'ai';
 
@@ -63,6 +63,14 @@ export interface DomainStats {
   correct: number;
 }
 
+export interface ServiceQuizStats {
+  attempted: number;
+  correct: number;
+  streak: number;
+  missedNames: string[];
+  seenNames: string[];
+}
+
 export interface UserProgress {
   domainStats: Record<DomainId, DomainStats>;
   totalAttempted: number;
@@ -71,6 +79,7 @@ export interface UserProgress {
   bookmarkedIds: string[];
   seenIds: string[];
   aiQuestions: Question[];
+  serviceQuiz: ServiceQuizStats;
 }
 
 export type AiProvider = 'openai' | 'gemini' | 'custom';

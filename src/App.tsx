@@ -14,6 +14,7 @@ import {
   loadAiSettings,
   loadProgress,
   recordAnswer,
+  recordServiceQuizAnswer,
   resetStudyProgress,
   saveAiSettings,
   saveProgress,
@@ -31,6 +32,7 @@ import type {
 import { TopBar } from './components/TopBar';
 import { FilterBar } from './components/FilterBar';
 import { QuestionCard } from './components/QuestionCard';
+import { ServiceQuizView } from './components/ServiceQuizView';
 import { TimedSetView } from './components/TimedSetView';
 import { SettingsDrawer } from './components/SettingsDrawer';
 import { AiGenerateModal } from './components/AiGenerateModal';
@@ -53,6 +55,7 @@ export function App() {
   const [isProgressOpen, setIsProgressOpen] = useState(false);
   const [isGenerateOpen, setIsGenerateOpen] = useState(false);
   const [isGlossaryOpen, setIsGlossaryOpen] = useState(false);
+  const [servicesInitialPool, setServicesInitialPool] = useState<'all' | 'missed'>('all');
 
   const allQuestions = useMemo(
     () => [...progress.aiQuestions, ...VERIFIED_QUESTIONS],
@@ -286,7 +289,12 @@ export function App() {
     <div className="app-shell">
       <TopBar
         mode={mode}
-        onModeChange={setMode}
+        onModeChange={(nextMode) => {
+          if (nextMode === 'services' && mode !== 'services') {
+            setServicesInitialPool('all');
+          }
+          setMode(nextMode);
+        }}
         progress={progress}
         aiSettings={aiSettings}
         onOpenGlossary={() => setIsGlossaryOpen(true)}
@@ -343,6 +351,22 @@ export function App() {
               </section>
             )}
           </>
+        ) : mode === 'services' ? (
+          <ServiceQuizView
+            progress={progress}
+            isModalOpen={
+              isSettingsOpen ||
+              isProgressOpen ||
+              isGenerateOpen ||
+              isGlossaryOpen
+            }
+            initialPool={servicesInitialPool}
+            onRecordAnswer={(serviceName, correct) =>
+              setProgress((prev) =>
+                recordServiceQuizAnswer(prev, serviceName, correct),
+              )
+            }
+          />
         ) : (
           <TimedSetView
             allQuestions={allQuestions}
@@ -388,6 +412,10 @@ export function App() {
             domain,
             pool: 'all',
           });
+        }}
+        onDrillMissedServices={() => {
+          setServicesInitialPool('missed');
+          setMode('services');
         }}
         onResetProgress={() => {
           const next = resetStudyProgress(progress);
